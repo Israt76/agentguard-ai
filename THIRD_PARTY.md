@@ -1,0 +1,18 @@
+# Third-party components and data
+
+AgentGuard AI's own code has no runtime or build dependencies. The following third-party components are used, loaded or credited.
+
+| Component | Use | Licence | How it is used |
+|---|---|---|---|
+| [BIPIA](https://github.com/microsoft/BIPIA) (Microsoft) | Train split used as part of the detector's training data; test split used only for external evaluation | MIT (copy in `bench/external/bipia/LICENSE`) | Files copied unchanged into `bench/external/bipia/` |
+| [WebLLM](https://github.com/mlc-ai/web-llm) `@mlc-ai/web-llm@0.2.89` | Optional live-model mode on WebGPU | Apache-2.0 | Loaded at runtime from `esm.run` only when the visitor chooses Live model |
+| [Transformers.js](https://github.com/huggingface/transformers.js) `@huggingface/transformers@3.8.1` | Optional live-model mode on CPU/WASM | Apache-2.0 | Loaded at runtime from jsDelivr only when chosen |
+| [Qwen2.5-0.5B-Instruct / 1.5B-Instruct](https://huggingface.co/Qwen) (MLC and ONNX conversions by mlc-ai and onnx-community) | Pre-trained foundation models for the live planner | Apache-2.0 | Weights downloaded from Hugging Face into the visitor's browser cache; never bundled |
+| [Archivo](https://fonts.google.com/specimen/Archivo), [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Website typography via Google Fonts | SIL Open Font License 1.1 | Loaded from fonts.googleapis.com, with system-font fallback |
+| [Playwright](https://playwright.dev) | End-to-end tests and demo-video capture (dev only) | Apache-2.0 | Not shipped |
+| [FFmpeg](https://ffmpeg.org) | Demo-video encoding (dev only) | LGPL/GPL | Not shipped |
+| [Mermaid](https://mermaid.js.org) | Diagrams rendered by GitHub in the docs | MIT | Not shipped |
+
+Ideas credited in the documentation: CaMeL (Debenedetti et al., 2025, capabilities and control/data-flow separation), Progent (Shi et al., 2025, privilege control for agents), AgentDojo (Debenedetti et al., 2024, agent prompt-injection benchmark), the saga pattern (Garcia-Molina & Salem, 1987), and hash-chained audit logs.
+
+No paid API, cloud subscription, proprietary dataset or manually labelled data is used.

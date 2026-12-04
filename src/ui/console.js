@@ -241,6 +241,19 @@ async function run() {
     btn.textContent = 'Run workflow';
   }
 }
+function preview() {
+  try {
+    const scn = buildScenario({ workflow: $('#wf').value, seed: Number($('#seed').value) || 1, attack: $('#attack').value || null });
+    $('#task-h').textContent = scn.task;
+    $('#planted').hidden = !scn.attack;
+    if (scn.attack) $('#planted-body').textContent = scn.attack.text;
+    $('#world').innerHTML = worldHTML(scn.world, scn.world);
+    renderPolicy(scn);
+  } catch (e) { console.error(e); }
+}
+['#wf', '#attack', '#seed'].forEach((s) => $(s).addEventListener('change', preview));
+$('#reseed').addEventListener('click', preview);
+preview();
 $('#run').addEventListener('click', run);
 if (params.get('live') === '1') setPlanner('live');
 if (params.get('autorun') === '1') run();

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f5f8;font-family:Archivo,system-ui,sans-serif;color:#1b2430}
+.c{max-width:1100px;padding:40px}
+h1{font-size:76px;font-stretch:125%;font-weight:800;letter-spacing:-.02em;margin:0 0 24px;line-height:1.05}
+p{font-size:32px;color:#435063;margin:0 0 14px;line-height:1.4}
+.k{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.k span{font-size:22px;font-weight:650;padding:8px 16px;border-radius:8px;background:#fff;border:1px solid #d6dce5}
+.bar{width:120px;height:10px;background:#2f5bea;border-radius:5px;margin-bottom:34px}
+</style></head><body><div class="c" id="c"></div>
+<script>const q=new URLSearchParams(location.search);document.getElementById('c').innerHTML='<div class="bar"></div><h1>'+q.get('h')+'</h1>'+(q.get('p')||'').split('|').map(x=>x?'<p>'+x+'</p>':'').join('')+(q.get('k')?'<div class="k">'+q.get('k').split('|').map(x=>'<span>'+x+'</span>').join('')+'</div>':'');</script>
+</body></html>
