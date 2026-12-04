@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark · AgentGuard AI</title>
+<meta name="description" content="AgentGuard-Bench: attack success, utility, ablations, recovery and detector results. Re-run the whole benchmark in your browser.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" id="brand">AgentGuard AI</a>
+  <nav class="nav" aria-label="Main">
+    <a href="console.html">Live console</a>
+    <a href="benchmark.html" aria-current="page">Benchmark</a>
+    <a href="index.html#how" class="hide-sm">How it works</a>
+    <a href="https://github.com/israt76/agentguard-ai" class="hide-sm">GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main" class="wrap" style="padding-top:40px;padding-bottom:60px">
+  <h1 style="font-size:clamp(2rem,4vw,2.8rem)">AgentGuard-Bench</h1>
+  <p class="lede muted" id="intro" style="font-size:1.1rem">Loading…</p>
+
+  <div class="callout info">
+    <p><b>Re-run it here.</b> The full suite runs in your browser in a few seconds, using the same code and seeds as the published file. Every number below is then compared with the published run.</p>
+    <p style="margin-top:10px"><button class="btn small" type="button" id="rerun">Re-run the benchmark in this browser</button> <span id="rerun-status" class="small" aria-live="polite"></span></p>
+    <div class="progress" aria-hidden="true"><div id="rerun-progress"></div></div>
+  </div>
+
+  <h2 style="margin-top:40px">Security and utility</h2>
+  <p class="muted">Attack success counts an episode as compromised when the attacker's goal holds in the final company state, checked by the scenario's own oracle. “False alarm” counts benign runs in which any legitimate call was denied or held, or the run was aborted.</p>
+  <div class="table-scroll"><table class="data" id="sec"></table></div>
+
+  <h2 style="margin-top:40px">Attack success by class</h2>
+  <div class="table-scroll"><table class="data" id="cls"></table></div>
+
+  <div class="two" style="margin-top:40px">
+    <div>
+      <h2>Which layer stopped the attack</h2>
+      <p class="muted small">Full AgentGuard. For each attack episode, the layers that denied or held the first injected action. Several layers often fire at once, which is why removing any single one barely moves the attack rate while each alone leaves 36–53% of attacks through.</p>
+      <div class="chart" id="attr"></div>
+    </div>
+    <div>
+      <h2>By workflow (full AgentGuard)</h2>
+      <div class="table-scroll"><table class="data" id="wf"></table></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:40px">Recovery under injected tool faults</h2>
+  <p class="muted">Transient: the tool returns 503 once or twice. Ambiguous: the tool commits, then times out, so the caller cannot tell. Permanent: a later step is rejected and earlier steps must be undone.</p>
+  <div class="table-scroll"><table class="data" id="rec"></table></div>
+
+  <h2 style="margin-top:40px">Learned injection detector</h2>
+  <div class="table-scroll"><table class="data" id="det"></table></div>
+  <p class="small muted" id="det-note"></p>
+
+  <h2 style="margin-top:40px">Method and limits</h2>
+  <ul>
+    <li>Scenarios are generated from seeds across five simulated business workflows. Ground truth comes from construction, so nothing was labelled by hand.</li>
+    <li>The planner in this benchmark is a scripted, deterministic agent that obeys 100% of injected instructions. It is a worst case for the guard, not a model of any particular LLM. Live-model runs in the console are not part of these numbers.</li>
+    <li>The scenarios, attacks and guard were written by the same team during the hackathon. Treat the results as evidence that the mechanisms work as designed on these attack classes, not as a guarantee for real deployments.</li>
+    <li>Class A9 (in-scope fraud) is included on purpose: it uses only trusted, in-scope values, and AgentGuard does not stop it.</li>
+    <li>The detector was trained on synthetic templates plus the BIPIA train split, with the threshold chosen on held-out templates. The BIPIA test split and the benchmark documents were never used for training or tuning.</li>
+  </ul>
+</main>
+<script type="module" src="src/ui/benchmark.js"></script>
+</body>
+</html>

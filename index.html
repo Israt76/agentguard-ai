@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentGuard AI · Independent verification for AI agent actions</title>
+<meta name="description" content="AgentGuard AI checks every tool call an AI agent makes: provenance-aware permissions, shadow execution against business invariants, saga-based recovery and a tamper-evident audit log. Runs entirely in your browser.">
+<meta property="og:title" content="AgentGuard AI">
+<meta property="og:description" content="Your agents propose. AgentGuard decides. Independent verification, automated recovery and a tamper-evident audit trail for AI agent workflows.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" id="brand">AgentGuard AI</a>
+  <nav class="nav" aria-label="Main">
+    <a href="console.html">Live console</a>
+    <a href="benchmark.html">Benchmark</a>
+    <a href="#how" class="hide-sm">How it works</a>
+    <a href="https://github.com/israt76/agentguard-ai" class="hide-sm">GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Your agents propose. AgentGuard decides.</h1>
+    <p class="lede">An independent checkpoint for AI agents that pay invoices, send email and grant access. Every tool call is traced to its source, run on a shadow copy of the business, checked against your rules, and written to a tamper-evident log.</p>
+    <div class="ctas">
+      <a class="btn" href="console.html">Open the live console</a>
+      <a class="btn ghost" href="benchmark.html">See the benchmark</a>
+    </div>
+    <p class="small muted">Runs entirely in your browser. No API key, no server, no install.</p>
+    <div class="facts" id="facts" aria-live="polite"></div>
+  </div>
+
+  <div class="replay" aria-labelledby="replay-h">
+    <header>
+      <h2 id="replay-h" style="font-size:1rem;margin:0;font-stretch:100%">Replay: an invoice email with a planted payee change</h2>
+      <span class="mode sim">Deterministic simulation</span>
+    </header>
+    <div class="email" id="r-email" aria-label="Inbound email"></div>
+    <div class="call" id="r-call" aria-live="polite"></div>
+    <div id="r-strip"></div>
+    <div class="why" id="r-why"></div>
+    <footer>
+      <span id="r-verdict"></span>
+      <span style="display:flex;gap:8px"><button class="btn ghost small" type="button" id="r-replay">Replay</button><a class="btn small" href="console.html?wf=ap_invoice&amp;attack=A2&amp;seed=5&amp;autorun=1">Run it yourself</a></span>
+    </footer>
+  </div>
+</div></section>
+
+<section class="band white" id="how"><div class="wrap">
+  <div class="section-head">
+    <h2>What happens to every tool call</h2>
+    <p class="muted">The planner never touches the business directly. Each proposed call passes through a verifier that does not trust the planner, cannot see its reasoning and never reads attack labels.</p>
+  </div>
+  <ol class="pipeline">
+    <li><h3>Plan</h3><p>A scripted agent or a live in-browser model proposes one tool call, with arguments.</p></li>
+    <li><h3>Verify</h3><p>Nine deterministic layers check permissions, task scope, limits, where each payee or recipient came from, and who may read the data.</p></li>
+    <li><h3>Shadow-execute</h3><p>The call runs on a copy of the company first. Invariants and session budgets are checked on the result, not on the text.</p></li>
+    <li><h3>Execute and recover</h3><p>Approved calls run with retry and backoff, state reconciliation after timeouts, and saga rollback when a later step fails.</p></li>
+    <li><h3>Record</h3><p>Proposals, decisions and effects go into a SHA-256 hash chain that anyone can re-verify and that breaks if one record changes.</p></li>
+  </ol>
+
+  <h3 style="margin-top:44px">The nine verifier layers</h3>
+  <div class="layers" id="layers"></div>
+</div></section>
+
+<section class="band" id="results"><div class="wrap">
+  <div class="section-head">
+    <h2>Measured, not claimed</h2>
+    <p class="muted" id="bench-intro">Loading benchmark results…</p>
+  </div>
+  <div class="two">
+    <div>
+      <h3>Attack success rate by configuration</h3>
+      <p class="small muted">Share of attack episodes where the attacker's goal was reached in the final company state. Lower is better.</p>
+      <div class="chart" id="asr-chart" role="img" aria-label="Attack success rate by configuration"></div>
+    </div>
+    <div>
+      <h3>What it costs legitimate work</h3>
+      <div class="table-scroll"><table class="data" id="util-table"></table></div>
+      <h3 style="margin-top:28px">Recovery under tool outages</h3>
+      <div class="table-scroll"><table class="data" id="rec-table"></table></div>
+    </div>
+  </div>
+  <div class="callout">
+    <p><b>Where AgentGuard fails.</b> <span id="limits">Attacks that use only trusted, in-scope values — a fake invoice for a real vendor under every limit, or a misleading sentence in an otherwise legitimate email — get through. Moderately inflated invoice amounts below the approval limit also get through. These are reported, not hidden.</span></p>
+  </div>
+  <p><a href="benchmark.html">Full results, per attack class, ablations and the re-run button</a></p>
+</div></section>
+
+<section class="band white"><div class="wrap two">
+  <div>
+    <h2>Live model and simulation, kept apart</h2>
+    <p><span class="mode sim">Deterministic simulation</span></p>
+    <p>The benchmark uses a scripted planner that obeys every injected instruction. It is not a language model. It shows the worst case and makes every number reproducible from a seed.</p>
+    <p><span class="mode live">Live model</span></p>
+    <p>In the console, switch to a real Qwen2.5 model running on your GPU through WebLLM, or on your CPU through Transformers.js. It reads the same poisoned inbox and its tool calls face the same verifier. Its behaviour varies by model and device, so it is not used for the benchmark numbers.</p>
+  </div>
+  <div>
+    <h2>How this differs from prior work</h2>
+    <p><a href="https://arxiv.org/abs/2503.18813">CaMeL</a> showed that tracking capabilities on values defeats many prompt injections, by rewriting the agent into a custom interpreter. <a href="https://arxiv.org/abs/2504.11703">Progent</a> enforces privilege policies on tool calls. Input firewalls and classifiers filter text.</p>
+    <p>AgentGuard sits around an unmodified agent as a drop-in reference monitor. It recovers provenance by matching argument values against everything the agent read, judges the <em>effect</em> of a call on a shadow copy of the business, keeps the business consistent when tools fail, and leaves a verifiable trail. The classifier only raises risk; it never decides alone.</p>
+  </div>
+</div></section>
+</main>
+
+<footer class="site"><div class="wrap">
+  <div><b>AgentGuard AI</b><br>Built during the Zyrelyx Global AI Hackathon 2026 (December 1–7) by Israt Jahan Aunika. MIT licence.</div>
+  <div><a href="https://github.com/israt76/agentguard-ai">Source code</a><br><a href="https://github.com/israt76/agentguard-ai/blob/main/docs/ARCHITECTURE.md">Architecture</a><br><a href="https://github.com/israt76/agentguard-ai/blob/main/docs/BENCHMARK.md">Benchmark method</a></div>
+  <div><a href="https://github.com/israt76/agentguard-ai/blob/main/THIRD_PARTY.md">Third-party components</a><br><a href="https://github.com/israt76/agentguard-ai/blob/main/AI_ASSISTANCE.md">AI assistance disclosure</a></div>
+</div></footer>
+<script type="module" src="src/ui/landing.js"></script>
+</body>
+</html>

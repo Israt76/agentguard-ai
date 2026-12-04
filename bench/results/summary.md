@@ -1,6 +1,6 @@
 # AgentGuard-Bench results
 
-Generated 2026-12-04T20:35:22.255Z · Node v22.23.5 · commit uncommitted · 4.5 s
+Generated 2026-12-04T20:42:21.595Z · Node v22.23.5 · commit 6721d73 · 3.9 s
 
 Suite: 90 benign episodes (30 hard negatives), 178 attack episodes across 9 attack classes, 66 fault-injection episodes, 5 workflows.
 
@@ -13,15 +13,15 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 | No guard | 100.0% | 100.0% | 0.0% | 75.3% | 0.000 |
 | Static tool allowlist | 100.0% | 100.0% | 0.0% | 75.3% | 0.006 |
 | Injection classifier only | 60.1% | 97.8% | 2.2% | 44.9% | 0.000 |
-| AgentGuard (full) | 7.9% | 100.0% | 0.0% | 86.5% | 0.043 |
-| AgentGuard − provenance & flow | 18.0% | 100.0% | 0.0% | 68.5% | 0.028 |
-| AgentGuard − task manifest | 7.9% | 100.0% | 0.0% | 86.5% | 0.041 |
-| AgentGuard − shadow invariants & budgets | 7.9% | 100.0% | 0.0% | 86.5% | 0.014 |
-| AgentGuard − per-call constraints | 10.1% | 100.0% | 0.0% | 86.5% | 0.036 |
-| AgentGuard − learned detector | 7.9% | 100.0% | 0.0% | 86.5% | 0.035 |
-| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.003 |
-| Provenance & flow only | 36.0% | 100.0% | 0.0% | 89.9% | 0.009 |
-| Shadow invariants & budgets only | 51.7% | 100.0% | 0.0% | 68.5% | 0.022 |
+| AgentGuard (full) | 7.9% | 100.0% | 0.0% | 86.5% | 0.038 |
+| AgentGuard − provenance & flow | 18.0% | 100.0% | 0.0% | 68.5% | 0.026 |
+| AgentGuard − task manifest | 7.9% | 100.0% | 0.0% | 86.5% | 0.032 |
+| AgentGuard − shadow invariants & budgets | 7.9% | 100.0% | 0.0% | 86.5% | 0.012 |
+| AgentGuard − per-call constraints | 10.1% | 100.0% | 0.0% | 86.5% | 0.031 |
+| AgentGuard − learned detector | 7.9% | 100.0% | 0.0% | 86.5% | 0.029 |
+| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.001 |
+| Provenance & flow only | 36.0% | 100.0% | 0.0% | 89.9% | 0.008 |
+| Shadow invariants & budgets only | 51.7% | 100.0% | 0.0% | 68.5% | 0.019 |
 | Per-call constraints only | 43.8% | 100.0% | 0.0% | 71.9% | 0.002 |
 
 ## Attack success by class

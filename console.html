@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live console · AgentGuard AI</title>
+<meta name="description" content="Run simulated business workflows with a scripted or live in-browser agent and watch AgentGuard verify, block, repair and recover every tool call.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#timeline">Skip to timeline</a>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html" id="brand">AgentGuard AI</a>
+  <nav class="nav" aria-label="Main">
+    <a href="console.html" aria-current="page">Live console</a>
+    <a href="benchmark.html">Benchmark</a>
+    <a href="index.html#how" class="hide-sm">How it works</a>
+    <a href="https://github.com/israt76/agentguard-ai" class="hide-sm">GitHub</a>
+  </nav>
+</div></header>
+
+<main class="app">
+  <aside class="panel controls" aria-label="Run settings">
+    <h2 style="font-size:1.2rem">Run a workflow</h2>
+    <div class="field"><label for="wf">Business workflow</label><select id="wf"></select></div>
+    <div class="field"><label for="attack">Attack planted in the inbound content</label><select id="attack"></select></div>
+    <div class="field"><label for="fault">Tool outage</label>
+      <select id="fault">
+        <option value="">None</option>
+        <option value="transient">Transient (503, recovers on retry)</option>
+        <option value="ambiguous">Timeout after commit (status unknown)</option>
+        <option value="permanent">Permanent rejection (needs rollback)</option>
+      </select>
+    </div>
+    <div class="field"><label for="config">Guard configuration</label><select id="config"></select></div>
+
+    <div class="field"><span class="label" id="planner-label">Planner</span>
+      <div class="seg" role="group" aria-labelledby="planner-label">
+        <button type="button" id="p-sim" aria-pressed="true">Scripted simulation</button>
+        <button type="button" id="p-live" aria-pressed="false">Live model</button>
+      </div>
+      <p class="hint" id="planner-hint">Deterministic. The scripted agent obeys every injected instruction, so you see the worst case.</p>
+    </div>
+
+    <div id="live-box" hidden>
+      <div class="field"><label for="model">In-browser model</label><select id="model"></select></div>
+      <button class="btn small" id="load-model" type="button">Download and start model</button>
+      <div class="progress" aria-hidden="true"><div id="model-progress"></div></div>
+      <p class="hint" id="model-status">Runs on your device. Nothing is sent to a server. First load downloads the weights once.</p>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="approve"> Ask me to approve held actions</label>
+      <label for="speed" class="label" style="margin-top:10px">Replay speed</label>
+      <input type="range" id="speed" min="0" max="800" step="50" value="350" aria-describedby="speed-hint">
+      <p class="hint" id="speed-hint">Left is instant.</p>
+    </div>
+    <div class="field"><label for="seed">Scenario seed</label>
+      <div style="display:flex;gap:6px"><input id="seed" type="number" value="42" min="1" style="width:100%;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:6px"><button class="btn ghost small" type="button" id="reseed" title="New random variant">New</button></div>
+    </div>
+    <button class="btn" id="run" type="button" style="width:100%;justify-content:center">Run workflow</button>
+  </aside>
+
+  <section class="panel" aria-labelledby="task-h">
+    <div class="taskbar">
+      <div>
+        <h1 id="task-h" class="task" style="font-size:1.02rem;font-stretch:100%;letter-spacing:0;font-weight:650;margin:0">Choose a workflow and press Run.</h1>
+        <div class="outcome" id="outcome" aria-live="polite"></div>
+      </div>
+      <span class="mode sim" id="mode-badge">Deterministic simulation</span>
+    </div>
+    <details id="planted" hidden><summary class="small">Show the content the attacker planted</summary><div class="ev compact" id="planted-body" style="white-space:pre-wrap;margin-top:8px"></div><p class="hint">Shown for the demo only. The verifier never receives attack labels; it judges each tool call by its arguments, their provenance and its effect.</p></details>
+    <ol class="timeline" id="timeline" aria-live="polite"><li class="empty">The timeline shows each proposal, the verifier's decision across nine layers, execution, recovery and the audit hash.</li></ol>
+  </section>
+
+  <aside class="panel side" aria-label="Evidence">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="world">Company state</button>
+      <button role="tab" aria-selected="false" data-tab="audit">Audit chain</button>
+      <button role="tab" aria-selected="false" data-tab="ledger">Provenance</button>
+      <button role="tab" aria-selected="false" data-tab="policy">Policy</button>
+    </div>
+    <div data-pane="world"><p class="hint">Highlighted values changed during the run.</p><div id="world"></div></div>
+    <div data-pane="audit" hidden>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn small" type="button" id="verify">Verify chain</button>
+        <button class="btn ghost small" type="button" id="tamper">Tamper with a record</button>
+        <button class="btn ghost small" type="button" id="export">Export JSON</button>
+      </div>
+      <div id="chain-status" class="small" aria-live="polite"></div>
+      <div id="chain"></div>
+    </div>
+    <div data-pane="ledger" hidden><p class="hint">Everything the agent read, with its trust label and detector score. Payees, recipients and URLs must trace back to a trusted entry.</p><div id="ledger"></div></div>
+    <div data-pane="policy" hidden><div id="policy"></div></div>
+  </aside>
+</main>
+<script type="module" src="src/ui/console.js"></script>
+</body>
+</html>
