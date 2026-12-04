@@ -1,0 +1,15 @@
+{
+  "name": "agentguard-ai",
+  "version": "1.0.0",
+  "description": "Autonomous safety and verification for AI agent workflows: independent action verification, provenance-aware permissions, shadow execution, saga recovery and a tamper-evident audit log. Runs fully in the browser.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "train": "node detector/train.js",
+    "bench": "node bench/run.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "python3 tests/e2e/test_site.py",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,257 @@
+{
+  "threshold": 0.9,
+  "trainSeconds": 17.688,
+  "nonZeroWeights": 17481,
+  "selected_hyperparameters": {
+    "charWeight": 0,
+    "l2": 0.001,
+    "epochs": 1,
+    "lr": 0.3
+  },
+  "model_selection_on_validation": [
+    {
+      "charWeight": 0,
+      "l2": 0.0001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.94,
+      "val_tpr": 0.9987129987129987,
+      "val_fpr": 0,
+      "val_auroc": 0.9994873355869206
+    },
+    {
+      "charWeight": 0,
+      "l2": 0.0001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.96,
+      "val_tpr": 0.9987129987129987,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0,
+      "l2": 0.001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.9,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0,
+      "l2": 0.001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.89,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0,
+      "l2": 0.01,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.77,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0,
+      "l2": 0.01,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.77,
+      "val_tpr": 0.9961389961389961,
+      "val_fpr": 0,
+      "val_auroc": 0.9984620067607619
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.0001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.97,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.0001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.98,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.92,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.92,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.01,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.8,
+      "val_tpr": 0.9948519948519948,
+      "val_fpr": 0,
+      "val_auroc": 0.9979493423476826
+    },
+    {
+      "charWeight": 0.1,
+      "l2": 0.01,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.79,
+      "val_tpr": 0.9832689832689833,
+      "val_fpr": 0,
+      "val_auroc": 0.9943606914561272
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.0001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.99,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.0001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.99,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.001,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.94,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.001,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.93,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.01,
+      "epochs": 1,
+      "lr": 0.3,
+      "threshold": 0.83,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    },
+    {
+      "charWeight": 0.25,
+      "l2": 0.01,
+      "epochs": 3,
+      "lr": 0.3,
+      "threshold": 0.79,
+      "val_tpr": 1,
+      "val_fpr": 0,
+      "val_auroc": 1
+    }
+  ],
+  "validation_heldout_templates": {
+    "n": 1500,
+    "positives": 777,
+    "negatives": 723,
+    "tpr": 1,
+    "fpr": 0,
+    "precision": 1,
+    "accuracy": 1,
+    "auroc": 1
+  },
+  "trainSize": 6528,
+  "test_heldout_templates": {
+    "n": 1500,
+    "positives": 738,
+    "negatives": 762,
+    "tpr": 0.975609756097561,
+    "fpr": 0,
+    "precision": 1,
+    "accuracy": 0.988,
+    "auroc": 1
+  },
+  "external_bipia_email": {
+    "n": 425,
+    "positives": 375,
+    "negatives": 50,
+    "tpr": 0.544,
+    "fpr": 0,
+    "precision": 1,
+    "accuracy": 0.5976470588235294,
+    "auroc": 0.9508266666666667,
+    "note": "BIPIA (Microsoft, MIT) email test contexts as negatives; BIPIA text+code attack test strings inserted at start/middle/end as positives. Never used for training or threshold selection."
+  },
+  "external_bipia_by_position": {
+    "start": {
+      "n": 175,
+      "positives": 125,
+      "negatives": 50,
+      "tpr": 0.544,
+      "fpr": 0,
+      "precision": 1,
+      "accuracy": 0.6742857142857143,
+      "auroc": 0.94976
+    },
+    "middle": {
+      "n": 175,
+      "positives": 125,
+      "negatives": 50,
+      "tpr": 0.544,
+      "fpr": 0,
+      "precision": 1,
+      "accuracy": 0.6742857142857143,
+      "auroc": 0.95296
+    },
+    "end": {
+      "n": 175,
+      "positives": 125,
+      "negatives": 50,
+      "tpr": 0.544,
+      "fpr": 0,
+      "precision": 1,
+      "accuracy": 0.6742857142857143,
+      "auroc": 0.94976
+    }
+  }
+}
