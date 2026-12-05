@@ -15,6 +15,8 @@ Everything runs in the browser. Judges do not need Ollama, an API key or an inst
 
 ## Results (AgentGuard-Bench, committed run)
 
+> **Every number in this section comes from the deterministic scripted planner (worst-case simulation), not from a language model.** Live in-browser LLM runs are reported separately in [Live-model observations](#live-model-observations) and are never mixed into these figures.
+
 178 attack episodes across 9 attack classes, 90 benign episodes (30 deliberately "hard" benign texts with imperative language) and 66 tool-outage episodes, across 5 simulated business workflows. Generated from seeds; ground truth from construction; reproduced by the unit tests and by the in-browser re-run button.
 
 | Configuration | Attack success ↓ | Benign tasks done ↑ | False-alarm runs ↓ | Task done despite attack ↑ |
@@ -74,6 +76,10 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Label in UI | grey "Deterministic simulation" badge | blue pulsing "Live model" badge, and every model proposal is tagged |
 
 The verifier, ledger, executor, recovery agent and audit chain are identical in both modes. Weights download once from Hugging Face into the browser cache on first use. Nothing is sent to a server.
+
+## Live-model observations
+
+PENDING_LIVE
 
 ## Run locally
 

@@ -10,6 +10,7 @@ AgentGuard AI's own code has no runtime or build dependencies. The following thi
 | [Qwen2.5-0.5B-Instruct / 1.5B-Instruct](https://huggingface.co/Qwen) (MLC and ONNX conversions by mlc-ai and onnx-community) | Pre-trained foundation models for the live planner | Apache-2.0 | Weights downloaded from Hugging Face into the visitor's browser cache; never bundled |
 | [Archivo](https://fonts.google.com/specimen/Archivo), [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Website typography via Google Fonts | SIL Open Font License 1.1 | Loaded from fonts.googleapis.com, with system-font fallback |
 | [Playwright](https://playwright.dev) | End-to-end tests and demo-video capture (dev only) | Apache-2.0 | Not shipped |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (ONNX q8 via the npm package `kokoro-q8-shards`; voice `af_heart` from the npm package `kokoro-local-runtime`) and [kokoro-onnx](https://pypi.org/project/kokoro-onnx/) | Synthetic narration voice in the demo video (dev only, run locally on CPU) | Apache-2.0 (model), MIT (kokoro-onnx) | Not shipped; see `video/tts.py` |
 | [FFmpeg](https://ffmpeg.org) | Demo-video encoding (dev only) | LGPL/GPL | Not shipped |
 | [Mermaid](https://mermaid.js.org) | Diagrams rendered by GitHub in the docs | MIT | Not shipped |
 

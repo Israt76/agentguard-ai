@@ -35,6 +35,8 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 
 ### Results (AgentGuard-Bench: 178 attacks, 9 attack classes, 90 benign runs, 66 tool outages)
 
+**All benchmark figures below come from the deterministic scripted planner (a simulated agent that obeys every injected instruction), not from an LLM.** Live-model behaviour is reported separately under "Live-model observations".
+
 | | Attack success ↓ | Benign tasks done ↑ | False-alarm runs ↓ |
 |---|---|---|---|
 | No guard | 100.0% | 100.0% | 0.0% |
@@ -44,6 +46,10 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 | **AgentGuard** | **7.9%** | **100.0%** | **0.0%** |
 
 Under tool outages, 98.5% of runs end in a consistent state, against 89.4% for both no recovery and naive retry. Naive retry also produced a double payment. Verification averages about 0.04 ms per call. The whole benchmark (3,748 episode runs across all configurations) re-runs in the browser in about 5 seconds, and the page checks all 56 published metrics against the committed file.
+
+### Live-model observations (separate from the benchmark)
+
+PENDING_LIVE
 
 **What it does not stop.** In-scope fraud (12 of 12 attacks succeed): a fake invoice for a real vendor, paid to that vendor's real account, below every limit. Also 2 of 12 inflated amounts below the approval limit. We report these instead of tuning them away.
 

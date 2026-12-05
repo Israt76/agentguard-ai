@@ -4,3 +4,4 @@ node_modules/
 /tmp/
 video/raw/
 video/out/
+video/tts_cache/

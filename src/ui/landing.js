@@ -51,6 +51,7 @@ replay().catch((e) => { $('#r-why').textContent = `Replay failed: ${e.message}`;
 fetch('bench/results/latest.json').then((r) => r.json()).then(({ meta, summary }) => {
   const S = summary.security, ag = S.agentguard;
   $('#facts').innerHTML = `
+    <p class="small muted" style="flex-basis:100%;margin:0">Benchmark with the scripted worst-case planner (simulation, not a live model):</p>
     <div><b>${pct(ag.asr)}</b>attack success with AgentGuard, vs ${pct(S.none.asr)} unguarded</div>
     <div><b>${pct(ag.benignSuccess, 0)}</b>of ${summary.suite.benign} benign tasks completed, none blocked</div>
     <div><b>${pct(summary.recovery.agentguard.consistent)}</b>consistent end states under ${summary.suite.fault} tool outages</div>`;
