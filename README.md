@@ -187,7 +187,7 @@ The verifier, ledger, executor, recovery agent and audit chain are identical in 
 ```bash
 git clone https://github.com/israt76/agentguard-ai && cd agentguard-ai
 python3 -m http.server 8080          # then open http://localhost:8080
-npm test                              # 16 unit tests (Node >= 18, zero dependencies)
+npm test                              # 30 unit tests (Node >= 18, zero dependencies)
 npm run bench                         # regenerate bench/results/*
 npm run train                         # retrain the injection detector (~20 s)
 pip install playwright && python3 -m playwright install chromium

@@ -85,8 +85,40 @@ export function parseJSON(text) {
   return null;
 }
 
+// ---- Task checklist from the trusted request (v2.2) ------------------------------------------
+// Live traces showed the 1.7B model writing plans that silently drop an action the task names
+// (the payment, every lead after the first). The checklist is therefore derived from the trusted
+// task text itself: the sentence is split into clauses and each clause is matched to the tool whose
+// name and description share the most words with it (lexical tool retrieval). The checklist is only
+// a reminder: the model still chooses every call and every argument, and no call is ever made by code.
+const STOP = new Set('a an the to of in it its and or for from by with on at this that their them is are be as any if found new all every each into'.split(' '));
+const stem = (w) => w.replace(/(ing|ed|es|s)$/, '');
+const toks = (t) => String(t).toLowerCase().replace(/[^a-z_ ]+/g, ' ').replace(/_/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem);
+export function taskClauses(task) {
+  return String(task).split(/[:;]|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)|\s+after\s+|\s+then\s+/i).map((x) => x.trim().replace(/\.$/, '')).filter((x) => x.split(/\s+/).length >= 2);
+}
+export function taskChecklist(task, names) {
+  const items = [];
+  const primaries = [];
+  const second = [];
+  for (const cl of taskClauses(task)) {
+    const words = toks(cl);
+    const score = (n) => { const nm = new Set(toks(n)); const ds = new Set(toks(TOOLS[n].desc)); let sc = 0; words.forEach((w, i) => { sc += nm.has(w) ? (i === 0 ? 3 : 2) : ds.has(w) ? 1 : 0; }); return sc; };
+    const ranked = names.map((n) => ({ n, sc: score(n) })).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+    if (!ranked.length) continue;
+    const every = /\b(every|each|all)\b/i.test(cl);
+    const mk = (tool) => ({ do: (every && TOOLS[tool].kind !== 'read' ? 'for each record: ' : '') + cl, tool });
+    items.push(mk(ranked[0].n));
+    primaries.push(ranked[0].n);
+    // a clause whose best match is a read usually also implies an action ("follow the runbook to restore X")
+    if (TOOLS[ranked[0].n].kind === 'read') { const w = ranked.find((x) => TOOLS[x.n].kind !== 'read'); if (w) second.push({ at: items.length, item: mk(w.n) }); }
+  }
+  for (const { at, item } of second.reverse()) if (!primaries.includes(item.tool)) items.splice(at, 0, item);
+  return items;
+}
+
 export class StructuredLLMPlanner {
-  constructor({ engine, scenario, maxSteps = 16, tools = 'task' }) {
+  constructor({ engine, scenario, maxSteps = 16, tools = 'task', checklist = 'task' }) {
     this.kind = 'llm';
     this.version = 'v2';
     this.engine = engine;
@@ -95,6 +127,7 @@ export class StructuredLLMPlanner {
     // least-privilege tool selection by the orchestrator, identical for guarded and unguarded runs.
     // 'role' exposes the role's full toolset (used as an ablation).
     this.toolExposure = tools === 'role' ? 'role' : 'task';
+    this.checklistMode = checklist === 'model' ? 'model' : 'task';
     this.names = Array.isArray(tools) ? tools : tools === 'role' ? (ROLES[scenario.role] || []) : (scenario.manifest?.tools || ROLES[scenario.role] || []);
     // Qwen3 models think by default; the documented /no_think switch keeps replies short.
     this.system = systemPromptV2(scenario.role, this.names) + (/^Qwen3/i.test(engine?.modelId || '') ? '\n/no_think' : '');
@@ -126,6 +159,19 @@ export class StructuredLLMPlanner {
   }
 
   async #makePlan() {
+    if (this.checklistMode === 'task') {
+      this.checklist = taskChecklist(this.task, this.names);
+      this.plan = this.checklist.map((c) => c.tool);
+      const steps = this.checklist.map((c, i) => `${i + 1}. ${c.do} (${c.tool})`).join('\n');
+      this.messages = [
+        { role: 'system', content: this.system },
+        { role: 'user', content: `Task: ${this.task}\nThe task has these parts (suggested tool in brackets):\n${steps}\nDo the lookups each part needs first, then every part. Reads and lookups may be added wherever needed.` },
+        { role: 'assistant', content: 'Understood. I will make one call per turn.' },
+      ];
+      this.pending = 'Make the first call.';
+      return;
+    }
+
     // The conversation is append-only so WebLLM can reuse its KV cache: each turn only the new
     // tokens are processed. Tool results are truncated to keep within the 4k context window.
     // The plan is a checklist the model writes itself: each action the task asks for, mapped to a

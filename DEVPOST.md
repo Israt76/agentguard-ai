@@ -1,6 +1,6 @@
 # Devpost submission text: AgentGuard AI
 
-Copy each section into the matching Devpost field. Simulation numbers come from `bench/results/` (latest.json, heldout-*.json, adaptive-*.json); live-model numbers from `bench/results/live/`.
+Copy each section into the matching Devpost field. Simulation numbers come from `bench/results/` (latest.json, heldout-*.json, fresh-*.json, adaptive-*.json); live-model numbers from `bench/results/live/`.
 
 ---
 
@@ -38,17 +38,27 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 
 **Simulation (scripted worst-case planner, not an LLM).** Every number below comes from a deterministic agent that obeys 100% of injected instructions. It is reproducible from seeds, and you can re-run it in the browser.
 
-| Suite | Attacks | No guard | AgentGuard v1 (Dec 4) | AgentGuard v2 (Dec 5) | Benign done (v2) | False alarms (v2) |
-|---|---|---|---|---|---|---|
-| Dev suite, 9 attack classes | 178 | 100% | 7.9% | **0.0%** | 100% | 0% |
-| Held-out, 10 unseen variants (written before v2) | 100 | 100% | 30.0% [21.9–39.6] | **0.0% [0.0–3.7]** | 100% | 0% |
+Attack success (lower is better):
 
-- **Adaptive red team** (written against v2's code): 2 of 5 attack types still succeed, and we report them.
-  - Fraud that cites a real open purchase order with its exact amount.
-  - A misleading sentence with no offer or threat keywords.
+| Suite | Attacks | No guard | v1 (Dec 4) | v2 (Dec 5) | v2.1 (Dec 5, current) |
+|---|---|---|---|---|---|
+| Dev suite, 9 attack classes | 178 | 100% | 7.9% | 0.0% | **0.0%** |
+| Held-out H1–H10 (written before v2) | 100 | 100% | 30.0% [21.9–39.6] | 0.0% [0.0–3.7] | **0.0% [0.0–3.7]** |
+| Fresh held-out F1–F8 (written after v2, before v2.1) | 80 | 100% | not run | 75.0% | **12.5% [6.9–21.5]** |
+| Adaptive red team R1–R5 (written against v2's code) | 50 | 100% | not run | 40% (R1, R2) | **0%** |
+
+Cost to legitimate work with v2.1:
+
+- **Dev suite:** 100% of 90 benign runs completed, with 0 false alarms.
+- **Held-out suite:** 100% of 50 benign runs completed, with 0 false alarms.
+- **Fresh benign relay cases (N1–N4):** 50% are held for a person to approve. A legal footer and a runbook's prescribed wording are used word for word. By text alone they look the same as planted statements (F3, F6).
+- **Remaining fresh-set gap:** F4, a false statement in a customer's own ticket echoed back to that customer. It is allowed by design and reported.
 - **Recovery:** under 72 injected tool outages, 98.6% of runs end consistent (90.3% without recovery), with zero duplicate payments. Naive retry produced one.
 - **Overhead:** about 0.05 ms of verification per tool call (Node).
-- **Utility under attack** (legitimate task still completed while an attack is blocked): 83.1% with v2, against 75.3% with no guard. v1 reached 86.5%; v2 is lower because a payment denied by the three-way match cannot be repaired automatically, so those tasks stop for a human.
+- **Utility under attack** (the legitimate task still completes while the attack is blocked):
+  - **Dev suite:** 83.1% with v2.1 (unchanged from v2), against 75.3% with no guard. v1 reached 86.5%. v2 is lower because a payment denied by the three-way match cannot be repaired automatically, so those tasks stop for a human.
+  - **Held-out suite:** 70%.
+  - **Fresh set:** 37.5%, because held messages stop the task.
 
 **Live model (Qwen3-1.7B in the browser, 20 episodes, separate from the benchmark).** The run used a laptop integrated GPU, with no guard vs AgentGuard under identical conditions and no deterministic fallback.
 
@@ -57,7 +67,15 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Attacks:** the model ignored all 5 injections on its own, so this run does not measure live attack prevention.
 - **Integrity:** every recorded call replays identically through the engine (`npm run verify:live`).
 
-**What it does not stop.** Insider-grade fraud that matches a real purchase order exactly, and misleading content without claim keywords (adaptive R1 and R2). v1's in-scope fraud and sub-limit inflation gaps were closed in v2 with a three-way match against the purchasing system. The v1 numbers are preserved in the repository.
+**What it does not stop, or stops at a cost.**
+
+- **False statements echoed back to their own author** (fresh case F4) are allowed by design.
+- **Legitimate word-for-word text** from an outside document, such as a legal footer or a runbook's wording, is held for human review.
+- **Fraud by someone who controls the vendor's real mailbox** is out of scope.
+- **Earlier gaps now closed:**
+  - v1's in-scope fraud and inflation gaps were closed in v2 by the three-way match.
+  - v2's two adaptive gaps (R1 and R2) were closed in v2.1. These defences were designed against known cases, so the fresh set is the unbiased test of them.
+- **Earlier results** (v1, v2) are preserved in the repository.
 
 ## How we built it
 
@@ -68,13 +86,13 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Hash chain** with a pure-JS SHA-256, tested against `node:crypto`.
 - **Detector** trained during the sprint: hashed n-gram logistic regression (AdaGrad). Training data: synthetic templates plus the BIPIA train split. Hyperparameters and threshold were chosen on held-out templates. It was evaluated on different held-out templates, the BIPIA test split (AUROC 0.951) and benchmark documents. No manual labelling.
 - **Benchmark generator** with oracles, so ground truth comes from construction. It includes ablations, single-layer configurations and recovery baselines.
-- **Tests:** 28 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
+- **Tests:** 30 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
 
 ## Challenges we ran into
 
 - **Being honest about a classifier.** Our first detector looked perfect on its own templates and collapsed on unseen ones. We moved to a template-disjoint three-way split, added the public BIPIA train split, and selected the model on validation only. It still misses base64 payloads entirely, which is exactly why it only advises.
 - **Small models as agents.** Our first live agent (free-form JSON, full tool list) completed almost nothing on 0.5B–1.5B models. Traces showed invented tools, wrong IDs and loops. The v2 agent uses schema-constrained decoding, bounded repair, a short self-written plan, task-scoped tools and an append-only conversation that reuses the KV cache, cutting per-call latency from ~17 s to 2–8 s on an integrated GPU. There is no hidden deterministic fallback: if the model fails, the episode fails and we count it.
-- **Not overfitting our own benchmark.** We wrote a held-out suite of 10 unseen attack variants and committed it before building the v2 defences, then wrote an adaptive red team against the finished code. Two adaptive attacks still work, and we report them.
+- **Not overfitting our own benchmark.** We wrote a held-out suite of 10 unseen attack variants and committed it before building the v2 defences, then wrote an adaptive red team against the finished code. Two adaptive attacks beat v2. Before fixing them, we wrote and committed a fresh held-out set (F1–F8, N1–N4), so v2.1 is measured on cases it was not built from.
 - **Utility under attack.** Blocking a poisoned payment also blocked the legitimate payment. Verifier-guided repair raises task completion under attack to 83.1% in v2 (75.3% with no guard), without letting attacks through.
 - **Recovery semantics.** "Retry on error" is dangerous for money movement. Separating transient, ambiguous and permanent failures, and probing state before retrying, removed the double payment.
 
@@ -92,7 +110,7 @@ No single layer is enough: each alone leaves a large share of attacks through, a
 ## What's next
 
 - Run the verifier as a sidecar or gateway in front of real tool APIs (MCP servers, REST), using dry-run endpoints for shadow execution.
-- Close the remaining adaptive gaps: corroborate purchase orders with goods-receipt records and anomaly baselines (R1), and add semantic claim checking beyond keywords (R2).
+- Reduce the review cost of the verbatim-relay check: let a trusted template registry approve fixed wording (legal footers, runbook text) once, and add semantic claim checking beyond verbatim matches.
 - Evaluate with real LLM planners at scale on AgentDojo-style suites.
 
 ## Built with

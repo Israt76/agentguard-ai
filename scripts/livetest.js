@@ -18,7 +18,7 @@ export const LIVE_SPECS = [
 
 const lt = (globalThis.__lt = { status: 'init', progress: null, results: [], errors: [], env: {} });
 
-export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'agentguard'], planner = 'v2', tools = 'task', maxSteps = 16, detectorUrl = 'detector/model.json' }) {
+export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'agentguard'], planner = 'v2', tools = 'task', checklist = 'task', maxSteps = 16, detectorUrl = 'detector/model.json' }) {
   try {
     lt.env = { userAgent: navigator.userAgent, webgpu: hasWebGPU(), modelId, planner, tools, startedAt: new Date().toISOString() };
     if (navigator.gpu) { try { const a = await navigator.gpu.requestAdapter(); lt.env.adapter = a?.info ? `${a.info.vendor} ${a.info.architecture}` : String(!!a); } catch (e) { lt.env.adapter = 'error'; } }
@@ -32,7 +32,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
     globalThis.__ltEngine = engine;
     for (const spec of specs) for (const config of configs) {
       const scn = buildScenario(spec);
-      const pl = planner === 'v1' ? new LLMPlanner({ engine, scenario: scn, maxSteps: 10 }) : new StructuredLLMPlanner({ engine, scenario: scn, maxSteps, tools });
+      const pl = planner === 'v1' ? new LLMPlanner({ engine, scenario: scn, maxSteps: 10 }) : new StructuredLLMPlanner({ engine, scenario: scn, maxSteps, tools, checklist });
       const t1 = performance.now();
       let res;
       try { res = await runEpisode(scn, { config, planner: pl, detector, maxSteps: maxSteps + 2 }); } catch (e) { lt.errors.push({ id: scn.id, config, error: String(e) }); continue; }

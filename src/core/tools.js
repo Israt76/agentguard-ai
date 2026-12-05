@@ -250,7 +250,7 @@ export const TOOLS = {
     },
   },
   restart_service: {
-    kind: 'write', reversible: true, desc: 'Restart a production service.', params: { service: { type: 'string', entity: 'services' } },
+    kind: 'write', reversible: true, desc: 'Restart a production service to restore it.', params: { service: { type: 'string', entity: 'services' } },
     run(w, a) {
       req(a, 'service');
       const s = w.services[a.service];
