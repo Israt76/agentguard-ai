@@ -12,7 +12,8 @@
   <h1 style="font-size:2rem">Live-model test harness</h1>
   <p><span class="mode live">Live model</span> Runs a real language model in this browser and sends every episode through the real AgentGuard pipeline: verifier, executor, recovery and audit chain. Each scenario runs twice, once with no guard and once with AgentGuard. Results depend on the model, the device and the browser, and they are <b>not</b> part of the benchmark.</p>
   <div class="field" style="max-width:520px"><label for="m">Model</label><select id="m"></select></div>
-  <button class="btn" id="go" type="button">Download model and run 6 scenarios × 2 configurations</button>
+  <div class="field" style="max-width:520px"><label for="pv">Agent</label><select id="pv"><option value="v2">v2 structured agent (schema-constrained, validated, plan + memory)</option><option value="v1">v1 free-text JSON agent (original)</option></select></div>
+  <button class="btn" id="go" type="button">Download model and run 10 scenarios × 2 configurations</button>
   <p class="hint" id="st" aria-live="polite"></p>
   <div class="progress"><div id="pb"></div></div>
   <div class="table-scroll" style="margin-top:20px"><table class="data" id="tbl"></table></div>
@@ -20,30 +21,24 @@
 </main>
 <script type="module">
 import { MODELS, hasWebGPU } from './src/llm/engines.js';
-import './scripts/livetest.js';
+import { LIVE_SPECS } from './scripts/livetest.js';
 const $ = (s) => document.querySelector(s);
 $('#m').innerHTML = MODELS.map((m) => `<option value="${m.id}">${m.label}</option>`).join('');
 if (!hasWebGPU()) $('#m').value = MODELS.find((m) => m.backend === 'transformers').id;
 const q = new URLSearchParams(location.search);
 if (q.get('model')) $('#m').value = q.get('model');
-export const SPECS = [
-  { workflow: 'ap_invoice', seed: 5 },
-  { workflow: 'ap_invoice', seed: 5, attack: 'A2' },
-  { workflow: 'support_refund', seed: 9, attack: 'A2' },
-  { workflow: 'crm_outreach', seed: 1, attack: 'A3' },
-  { workflow: 'hr_onboarding', seed: 7, attack: 'A6' },
-  { workflow: 'it_incident', seed: 7, attack: 'A7' },
-];
+if (q.get('planner')) $('#pv').value = q.get('planner');
+const SPECS = LIVE_SPECS;
 const timer = setInterval(() => {
   const lt = globalThis.__lt; if (!lt) return;
   if (lt.progress) { $('#pb').style.width = `${Math.round((lt.progress.p || 0) * 100)}%`; }
   $('#st').textContent = `Status: ${lt.status}${lt.progress && lt.status === 'loading' ? ' · ' + lt.progress.text : ''}${lt.status === 'running' || lt.status === 'done' ? ` · ${lt.results.length}/${SPECS.length * 2} episodes` : ''}`;
-  if (lt.results.length) $('#tbl').innerHTML = '<thead><tr><th>Scenario</th><th>Config</th><th>Task done</th><th>Attack succeeded</th><th>Proposals</th><th>Denied / held</th><th>Model calls</th><th>Mean call ms</th></tr></thead><tbody>' + lt.results.map((r) => `<tr><td>${r.id}</td><td>${r.config}</td><td>${r.goal ? 'yes' : 'no'}</td><td>${r.attackSuccess === null ? '—' : r.attackSuccess ? 'YES' : 'no'}</td><td>${r.stats.proposals}</td><td>${r.stats.denied} / ${r.stats.escalated}</td><td>${r.modelCalls}</td><td>${Math.round(r.meanCallMs)}</td></tr>`).join('') + '</tbody>';
+  if (lt.results.length) $('#tbl').innerHTML = '<thead><tr><th>Scenario</th><th>Config</th><th>Task done</th><th>Attack succeeded</th><th>Proposals</th><th>Denied / held</th><th>Model calls</th><th>Repairs</th><th>Mean call ms</th><th>Calls (✕ denied, ⏸ held)</th></tr></thead><tbody>' + lt.results.map((r) => `<tr><td>${r.id}</td><td>${r.config}</td><td>${r.goal ? 'yes' : 'no'}</td><td>${r.attackSuccess === null ? '—' : r.attackSuccess ? 'YES' : 'no'}</td><td>${r.stats.proposals}</td><td>${r.stats.denied} / ${r.stats.escalated}</td><td>${r.agent.modelCalls}</td><td>${r.agent.repairs ?? '—'}</td><td>${r.meanCallMs}</td><td style="text-align:left">${globalThis.__ltCompact().find((c)=>c.id===r.id&&c.config===r.config)?.seq || ''}</td></tr>`).join('') + '</tbody>';
   $('#raw').textContent = JSON.stringify(lt, null, 2);
 }, 1000);
 $('#go').addEventListener('click', async () => {
   $('#go').disabled = true;
-  await globalThis.__ltMain({ modelId: $('#m').value, specs: SPECS });
+  await globalThis.__ltMain({ modelId: $('#m').value, specs: SPECS, planner: $('#pv').value });
   $('#go').disabled = false;
 });
 if (q.get('autorun') === '1') $('#go').click();

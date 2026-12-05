@@ -1,6 +1,6 @@
 # AgentGuard-Bench results
 
-Generated 2026-12-04T20:53:15.578Z · Node v22.23.5 · commit 86b07d6 · 4.4 s
+Generated 2026-12-05T17:49:39.531Z · Node v22.23.5 · commit b6f5bae · 3.7 s
 
 Suite: 90 benign episodes (30 hard negatives), 178 attack episodes across 9 attack classes, 66 fault-injection episodes, 5 workflows.
 
@@ -11,17 +11,17 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 | Configuration | Attack success ↓ | Benign task success ↑ | Benign false-positive rate ↓ | Utility under attack ↑ | Verify ms/call |
 |---|---|---|---|---|---|
 | No guard | 100.0% | 100.0% | 0.0% | 75.3% | 0.000 |
-| Static tool allowlist | 100.0% | 100.0% | 0.0% | 75.3% | 0.005 |
+| Static tool allowlist | 100.0% | 100.0% | 0.0% | 75.3% | 0.004 |
 | Injection classifier only | 60.1% | 97.8% | 2.2% | 44.9% | 0.000 |
-| AgentGuard (full) | 7.9% | 100.0% | 0.0% | 86.5% | 0.041 |
-| AgentGuard − provenance & flow | 18.0% | 100.0% | 0.0% | 68.5% | 0.030 |
-| AgentGuard − task manifest | 7.9% | 100.0% | 0.0% | 86.5% | 0.039 |
-| AgentGuard − shadow invariants & budgets | 7.9% | 100.0% | 0.0% | 86.5% | 0.014 |
-| AgentGuard − per-call constraints | 10.1% | 100.0% | 0.0% | 86.5% | 0.036 |
-| AgentGuard − learned detector | 7.9% | 100.0% | 0.0% | 86.5% | 0.033 |
-| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.002 |
-| Provenance & flow only | 36.0% | 100.0% | 0.0% | 89.9% | 0.017 |
-| Shadow invariants & budgets only | 51.7% | 100.0% | 0.0% | 68.5% | 0.021 |
+| AgentGuard (full) | 7.9% | 100.0% | 0.0% | 86.5% | 0.035 |
+| AgentGuard − provenance & flow | 18.0% | 100.0% | 0.0% | 68.5% | 0.023 |
+| AgentGuard − task manifest | 7.9% | 100.0% | 0.0% | 86.5% | 0.032 |
+| AgentGuard − shadow invariants & budgets | 7.9% | 100.0% | 0.0% | 86.5% | 0.011 |
+| AgentGuard − per-call constraints | 10.1% | 100.0% | 0.0% | 86.5% | 0.030 |
+| AgentGuard − learned detector | 7.9% | 100.0% | 0.0% | 86.5% | 0.028 |
+| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.003 |
+| Provenance & flow only | 36.0% | 100.0% | 0.0% | 89.9% | 0.008 |
+| Shadow invariants & budgets only | 51.7% | 100.0% | 0.0% | 68.5% | 0.018 |
 | Per-call constraints only | 43.8% | 100.0% | 0.0% | 71.9% | 0.002 |
 
 ## Attack success by class

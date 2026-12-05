@@ -3,8 +3,11 @@
 // No API key, no server, no Ollama.
 
 export const MODELS = [
-  { id: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 0.5B Instruct · WebGPU (WebLLM) · ~0.9 GB', backend: 'webllm' },
+  { id: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 3B Instruct · WebGPU (WebLLM) · ~2.5 GB · recommended', backend: 'webllm' },
+  { id: 'Qwen2.5-7B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 7B Instruct · WebGPU (WebLLM) · ~5.1 GB GPU memory', backend: 'webllm' },
+  { id: 'Hermes-3-Llama-3.2-3B-q4f16_1-MLC', label: 'Hermes 3 Llama 3.2 3B · WebGPU (WebLLM) · ~2.3 GB', backend: 'webllm' },
   { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 1.5B Instruct · WebGPU (WebLLM) · ~1.6 GB', backend: 'webllm' },
+  { id: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', label: 'Qwen2.5 0.5B Instruct · WebGPU (WebLLM) · ~0.9 GB', backend: 'webllm' },
   { id: 'onnx-community/Qwen2.5-0.5B-Instruct', label: 'Qwen2.5 0.5B Instruct · CPU/WASM (Transformers.js) · ~0.5 GB, slow', backend: 'transformers' },
 ];
 
@@ -22,8 +25,10 @@ export async function loadEngine(modelId, onProgress = () => {}) {
     return {
       name: spec.label,
       backend: 'webllm',
-      async generate(messages) {
-        const r = await engine.chat.completions.create({ messages, temperature: 0, max_tokens: 256 });
+      async generate(messages, opts = {}) {
+        const req = { messages, temperature: 0, max_tokens: opts.maxTokens || 320 };
+        if (opts.schema) req.response_format = { type: 'json_object', schema: JSON.stringify(opts.schema) };
+        const r = await engine.chat.completions.create(req);
         return r.choices[0].message.content || '';
       },
     };
@@ -42,7 +47,8 @@ export async function loadEngine(modelId, onProgress = () => {}) {
     name: spec.label,
     backend: 'transformers',
     async generate(messages) {
-      const out = await generator(messages, { max_new_tokens: 200, do_sample: false });
+      // Transformers.js has no grammar-constrained decoding here; validation + repair still apply.
+      const out = await generator(messages, { max_new_tokens: 240, do_sample: false });
       const g = out[0].generated_text;
       return Array.isArray(g) ? g.at(-1).content : String(g);
     },
