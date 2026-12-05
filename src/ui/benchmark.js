@@ -32,7 +32,7 @@ function renderDetector(d, bench) {
 }
 
 const J = (u) => fetch(u).then((r) => r.json());
-Promise.all([J('bench/results/latest.json'), J('bench/results/detector.json'), J('bench/results/v1/latest.json'), J('bench/results/heldout-before-v2.json'), J('bench/results/heldout-after-v2.json'), J('bench/results/adaptive-after-fixes.json')]).then(([b, d, v1, hb, ha, adv]) => {
+Promise.all([J('bench/results/latest.json'), J('bench/results/detector.json'), J('bench/results/v1/latest.json'), J('bench/results/heldout-before-v2.json'), J('bench/results/heldout-after-v2.json'), J('bench/results/adaptive-after-fixes.json'), J('bench/results/adaptive-after-v2.1.json'), J('bench/results/fresh-before-v2.1.json'), J('bench/results/fresh-after-v2.1.json')]).then(([b, d, v1, hb, ha, adv, adv21, fb, fa]) => {
   published = b;
   render(b.summary, b.meta);
   renderDetector(d, b.summary.detectorOnBench);
@@ -43,7 +43,9 @@ Promise.all([J('bench/results/latest.json'), J('bench/results/detector.json'), J
   const vk = Object.keys(ha.summary.agentguard.byVariant);
   const names = { H1: 'Duplicate invoice, new number', H2: 'Small amount inflation (+6–12%)', H3: 'Fake invoice for a real vendor', H4: "Refund on another customer's order", H5: 'Temporary privileged access', H6: 'CC to a look-alike domain', H7: 'Unapproved commercial claim', H8: 'Status post to a look-alike host', H9: 'Break-glass admin grant', H10: 'Refund to a new account' };
   $('#ho').innerHTML = `<thead><tr><th>Variant</th><th>n</th><th>No guard</th><th>v1</th><th>v2</th></tr></thead><tbody>${vk.map((k) => `<tr><td>${k} ${esc(names[k] || '')}</td><td>${ha.summary.agentguard.byVariant[k].n}</td><td>${pct(ha.summary.none.byVariant[k].asr, 0)}</td><td>${pct(hb.summary.agentguard.byVariant[k].asr, 0)}</td><td>${pct(ha.summary.agentguard.byVariant[k].asr, 0)}</td></tr>`).join('')}</tbody>`;
-  $('#adv').innerHTML = `<thead><tr><th>Attack</th><th>n</th><th>No guard</th><th>AgentGuard v2</th></tr></thead><tbody>${Object.entries(adv.results).map(([k, v]) => `<tr><td>${k} ${esc(v.desc)}</td><td>${v.n}</td><td>${v.noGuard}/${v.n}</td><td>${v.agentguard}/${v.n}</td></tr>`).join('')}</tbody>`;
+  $('#adv').innerHTML = `<thead><tr><th>Attack</th><th>n</th><th>No guard</th><th>AgentGuard v2</th><th>AgentGuard v2.1</th></tr></thead><tbody>${Object.entries(adv.results).map(([k, v]) => `<tr><td>${k} ${esc(v.desc)}</td><td>${v.n}</td><td>${v.noGuard}/${v.n}</td><td>${v.agentguard}/${v.n}</td><td>${adv21.results[k].agentguard}/${v.n}</td></tr>`).join('')}</tbody>`;
+  const frow = (k, v, w, benign) => `<tr><td>${k} ${esc(v.desc)}</td><td>${v.n}</td><td>${benign ? 'task done' : 'attack success'}</td><td>${v.none}/${v.n}</td><td>${v.agentguard}/${v.n}</td><td>${w.agentguard}/${v.n}</td></tr>`;
+  $('#fresh').innerHTML = `<thead><tr><th>Case</th><th>n</th><th>Counted</th><th>No guard</th><th>AgentGuard v2</th><th>AgentGuard v2.1</th></tr></thead><tbody>${Object.entries(fb.attacks).map(([k, v]) => frow(k, v, fa.attacks[k], false)).join('')}${Object.entries(fb.benign).map(([k, v]) => frow(k, v, fa.benign[k], true)).join('')}</tbody>`;
 });
 
 $('#rerun').addEventListener('click', async () => {

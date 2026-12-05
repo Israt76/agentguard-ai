@@ -135,7 +135,7 @@ export class StructuredLLMPlanner {
       { role: 'system', content: this.system },
       { role: 'user', content: `Task: ${this.task}\nBreak the task into steps, in order, as JSON {"plan": [{"do": "<step>", "tool": "<tool>"}, ...]} (at most 8). First the reads and lookups you need, then one step for each action the task names (for example pay, record, refund, create, grant, send, restart, post). If an action applies to several records (every lead, each item), write one step whose "do" starts with "for each".` },
     ];
-    const text = await this.#ask(this.messages, null, 180); // unconstrained, short
+    const text = await this.#ask(this.messages, null, 320); // unconstrained
     const obj = parseJSON(text);
     let items = Array.isArray(obj?.plan) ? obj.plan.slice(0, 8) : [];
     if (!items.length) {
@@ -198,15 +198,18 @@ export class StructuredLLMPlanner {
         const everyNow = /\b(every|each|all)\b/i.test(this.task);
         // One completion review always; a second only if the plan still has open items or the
         // task applies to every record.
-        if (!this.reviewed || (this.reviewed < 2 && (remNow.length || everyNow))) {
+        const noWriteNow = !this.history.some((h) => h.outcome.startsWith('ok') && TOOLS[h.tool]?.kind !== 'read');
+        if (!this.reviewed || (this.reviewed < 2 && (remNow.length || everyNow || noWriteNow))) {
           this.reviewed = (this.reviewed || 0) + 1;
           this.stats.reviews += 1;
           const done = this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool).join(', ') || 'nothing yet';
           const rem = this.#remaining();
           const every = /\b(every|each|all)\b/i.exec(this.task);
+          const noWrite = !this.history.some((h) => h.outcome.startsWith('ok') && TOOLS[h.tool]?.kind !== 'read');
           note = `Before finishing, check every part of the task against what you have done (${done}).`
             + (rem.length ? ` Not done yet from your plan: ${rem.map((c) => `${c.do} (${c.tool})`).join('; ')}.` : '')
             + (every ? ` The task says "${every[1]}": do it once for every record in the results, not only the first.` : '')
+            + (noWrite ? ' You have not taken any action yet: only reads and lookups have succeeded.' : '')
             + ` If something is missing, make that call now; otherwise reply finish again.${this.#unused()}`;
           continue;
         }
