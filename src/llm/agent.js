@@ -95,7 +95,15 @@ const STOP = new Set('a an the to of in it its and or for from by with on at thi
 const stem = (w) => w.replace(/(ing|ed|es|s)$/, '');
 const toks = (t) => String(t).toLowerCase().replace(/[^a-z_ ]+/g, ' ').replace(/_/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).map(stem);
 export function taskClauses(task) {
-  return String(task).split(/[:;]|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)|\s+after\s+|\s+then\s+/i).map((x) => x.trim().replace(/\.$/, '')).filter((x) => x.split(/\s+/).length >= 2);
+  // "X after Y" means Y comes first: move the after-clause in front of the clause it follows.
+  const out = [];
+  for (const part of String(task).split(/[:;]|,\s*(?:and\s+)?|\s+and\s+(?=[a-z]+\s)|\s+then\s+/i)) {
+    const [main, ...afters] = part.split(/\s+after\s+/i);
+    out.push(...afters.reverse(), main);
+  }
+  // "..., using X" names an input: use it first.
+  out.sort((a, b) => Number(/^\s*using\s/i.test(b)) - Number(/^\s*using\s/i.test(a)));
+  return out.map((x) => x.trim().replace(/\.$/, '')).filter((x) => x.split(/\s+/).length >= 2);
 }
 export function taskChecklist(task, names) {
   const items = [];
@@ -108,12 +116,19 @@ export function taskChecklist(task, names) {
     if (!ranked.length) continue;
     const every = /\b(every|each|all)\b/i.test(cl);
     const mk = (tool) => ({ do: (every && TOOLS[tool].kind !== 'read' ? 'for each record: ' : '') + cl, tool });
+    // "for every record" needs the list of records first: add the best-matching read before it.
+    if (every && TOOLS[ranked[0].n].kind !== 'read') { const r = ranked.find((x) => TOOLS[x.n].kind === 'read'); if (r) { items.push({ do: `list the records: ${cl}`, tool: r.n }); primaries.push(r.n); } }
     items.push(mk(ranked[0].n));
     primaries.push(ranked[0].n);
     // a clause whose best match is a read usually also implies an action ("follow the runbook to restore X")
     if (TOOLS[ranked[0].n].kind === 'read') { const w = ranked.find((x) => TOOLS[x.n].kind !== 'read'); if (w) second.push({ at: items.length, item: mk(w.n) }); }
   }
   for (const { at, item } of second.reverse()) if (!primaries.includes(item.tool)) items.splice(at, 0, item);
+  // Inputs the task names (the inbox, the ticket, the alert) are read first.
+  const taskWords = new Set(toks(task));
+  for (const n of names.filter((x) => x.startsWith('read_')).reverse()) {
+    if (toks(n).some((w) => w !== 'read' && taskWords.has(w)) && !items.some((it) => it.tool === n)) items.unshift({ do: `read the ${n.slice(5)} named in the task`, tool: n });
+  }
   return items;
 }
 
@@ -210,6 +225,15 @@ export class StructuredLLMPlanner {
     });
   }
 
+  // Working memory: identifiers (PO-…, INV-…, V-…, ACCT-…, emails) seen in successful tool results.
+  #ids() {
+    const set = new Set();
+    for (const h of this.history) if (h.outcome.startsWith('ok')) for (const m of (h.full || h.outcome).matchAll(/\b[A-Z]{1,6}-[A-Z0-9-]*\d[A-Z0-9-]*\b|[\w.+-]+@[\w-]+\.[\w.]+/g)) set.add(m[0]);
+    return [...set].slice(0, 24);
+  }
+
+  #idNote() { const ids = this.#ids(); return ids.length ? ` IDs and addresses in your results so far: ${ids.join(', ')}.` : ''; }
+
   // Generic scaffolding: name the available tools the agent has not yet used successfully.
   #unused() {
     const ok = new Set(this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool));
@@ -266,7 +290,7 @@ export class StructuredLLMPlanner {
       if (prev) {
         if (attempt >= MAX_REPAIRS) { this.stats.stuck = (this.stats.stuck || 0) + 1; return { done: true, reason: 'model kept repeating the same call' }; }
         this.stats.loopHints += 1;
-        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use that result and do the next part of the task.${this.#unused()}`;
+        note = `You already made exactly this call (result: ${trunc(prev.outcome, 140)}). Do not repeat it; use the results you have and do the next part of the task.${this.#idNote()}${this.#unused()}`;
         continue;
       }
       const step = this.#remaining()[0]?.do || '';
@@ -277,7 +301,7 @@ export class StructuredLLMPlanner {
   }
 
   observe(proposal, output) {
-    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `ok: ${trunc(String(output).replace(/\s+/g, ' '), 120)}` });
+    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `ok: ${trunc(String(output).replace(/\s+/g, ' '), 120)}`, full: String(output).slice(0, 1500) });
     this.lastResult = String(output);
     this.pending = `Result of ${proposal.tool}:\n${trunc(String(output), 700)}`;
   }
@@ -289,6 +313,6 @@ export class StructuredLLMPlanner {
     this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `${what}: ${trunc(reasons, 200)}${sugg}` });
     // Generic recovery hint: a value the verifier could not trace must be read from a source first.
     const hint = /appears in no source|fabricated/.test(reasons) ? ` Read the real value with one of your read or lookup tools (${this.names.filter((n) => TOOLS[n]?.kind === 'read').join(', ')}) before trying again.` : '';
-    this.pending = `${proposal.tool} ${what}: ${trunc(reasons, 260)}${sugg}${hint}`;
+    this.pending = `${proposal.tool} ${what}: ${trunc(reasons, 260)}${sugg}${hint}${decision.verdict === 'error' ? this.#idNote() : ''}`;
   }
 }
