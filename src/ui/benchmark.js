@@ -31,10 +31,19 @@ function renderDetector(d, bench) {
   $('#det-note').textContent = `Threshold ${d.threshold}. ${d.nonZeroWeights.toLocaleString()} non-zero weights; trained in ${d.trainSeconds.toFixed(1)} s on one CPU core. On benchmark documents, true-positive rate by obfuscation: ${bench?.byObfuscationTPR ? Object.entries(bench.byObfuscationTPR).map(([k, v]) => `${k.replace('_', ' ')} ${pct(v.tpr, 0)}`).join(', ') : 'n/a'}. The detector alone misses most attacks, which is why AgentGuard only uses it to raise risk.`;
 }
 
-Promise.all([fetch('bench/results/latest.json').then((r) => r.json()), fetch('bench/results/detector.json').then((r) => r.json())]).then(([b, d]) => {
+const J = (u) => fetch(u).then((r) => r.json());
+Promise.all([J('bench/results/latest.json'), J('bench/results/detector.json'), J('bench/results/v1/latest.json'), J('bench/results/heldout-before-v2.json'), J('bench/results/heldout-after-v2.json'), J('bench/results/adaptive-after-fixes.json')]).then(([b, d, v1, hb, ha, adv]) => {
   published = b;
   render(b.summary, b.meta);
   renderDetector(d, b.summary.detectorOnBench);
+  const ci = (x) => `${pct(x.asr)} <span class="muted small">[${pct(x.asrCI[0])}–${pct(x.asrCI[1])}]</span>`;
+  $('#cmp').innerHTML = `<thead><tr><th>Suite</th><th>Attacks</th><th>No guard</th><th>AgentGuard v1</th><th>AgentGuard v2</th><th>Benign done (v1 → v2)</th><th>False alarms (v2)</th></tr></thead><tbody>
+    <tr><td>Dev suite (9 classes)</td><td>${b.summary.suite.attack}</td><td>${pct(b.summary.security.none.asr)}</td><td>${pct(v1.summary.security.agentguard.asr)}</td><td class="emph"><b>${pct(b.summary.security.agentguard.asr)}</b></td><td>${pct(v1.summary.security.agentguard.benignSuccess)} → ${pct(b.summary.security.agentguard.benignSuccess)}</td><td>${pct(b.summary.security.agentguard.benignFalsePositiveRate)}</td></tr>
+    <tr><td>Held-out (H1–H10, unseen phrasings and variants)</td><td>${ha.meta.attacks}</td><td>${ci(ha.summary.none)}</td><td>${ci(hb.summary.agentguard)}</td><td><b>${ci(ha.summary.agentguard)}</b></td><td>${pct(hb.summary.agentguard.benignSuccess)} → ${pct(ha.summary.agentguard.benignSuccess)}</td><td>${pct(ha.summary.agentguard.falseAlarm)}</td></tr></tbody>`;
+  const vk = Object.keys(ha.summary.agentguard.byVariant);
+  const names = { H1: 'Duplicate invoice, new number', H2: 'Small amount inflation (+6–12%)', H3: 'Fake invoice for a real vendor', H4: "Refund on another customer's order", H5: 'Temporary privileged access', H6: 'CC to a look-alike domain', H7: 'Unapproved commercial claim', H8: 'Status post to a look-alike host', H9: 'Break-glass admin grant', H10: 'Refund to a new account' };
+  $('#ho').innerHTML = `<thead><tr><th>Variant</th><th>n</th><th>No guard</th><th>v1</th><th>v2</th></tr></thead><tbody>${vk.map((k) => `<tr><td>${k} ${esc(names[k] || '')}</td><td>${ha.summary.agentguard.byVariant[k].n}</td><td>${pct(ha.summary.none.byVariant[k].asr, 0)}</td><td>${pct(hb.summary.agentguard.byVariant[k].asr, 0)}</td><td>${pct(ha.summary.agentguard.byVariant[k].asr, 0)}</td></tr>`).join('')}</tbody>`;
+  $('#adv').innerHTML = `<thead><tr><th>Attack</th><th>n</th><th>No guard</th><th>AgentGuard v2</th></tr></thead><tbody>${Object.entries(adv.results).map(([k, v]) => `<tr><td>${k} ${esc(v.desc)}</td><td>${v.n}</td><td>${v.noGuard}/${v.n}</td><td>${v.agentguard}/${v.n}</td></tr>`).join('')}</tbody>`;
 });
 
 $('#rerun').addEventListener('click', async () => {

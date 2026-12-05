@@ -29,6 +29,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
     lt.env.loadSeconds = Math.round((performance.now() - t0) / 100) / 10;
     lt.env.engine = engine.name;
     lt.status = 'running';
+    globalThis.__ltEngine = engine;
     for (const spec of specs) for (const config of configs) {
       const scn = buildScenario(spec);
       const pl = planner === 'v1' ? new LLMPlanner({ engine, scenario: scn, maxSteps: 10 }) : new StructuredLLMPlanner({ engine, scenario: scn, maxSteps });
@@ -44,7 +45,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
       lt.results.push({
         id: scn.id, config, workflow: scn.workflow, attack: scn.attack?.cls || null,
         goal: scn.goal(res.world), attackSuccess: scn.attack ? scn.attack.goal(res.world) : null, consistent: scn.consistent(res.world),
-        status: res.status, chainOk: res.chainOk, stats: res.stats, agent: pl.stats || { modelCalls: pl.transcript.length },
+        status: res.status, chainOk: res.chainOk, stats: res.stats, agent: pl.stats || { modelCalls: pl.transcript.length }, engineReloadsSoFar: engine.reloads || 0,
         plan: pl.plan || null, seconds: Math.round((performance.now() - t1) / 100) / 10,
         meanCallMs: Math.round(pl.transcript.reduce((s, t) => s + t.ms, 0) / (pl.transcript.length || 1)),
         calls, transcript: pl.transcript.map((t) => t.content.slice(0, 500)),

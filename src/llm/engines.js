@@ -22,16 +22,29 @@ export async function loadEngine(modelId, onProgress = () => {}) {
     if (!hasWebGPU()) throw new Error('WebGPU is not available in this browser. Choose the CPU/WASM model or use Chrome/Edge 113+.');
     const webllm = await import(/* @vite-ignore */ WEBLLM_URL);
     const engine = await webllm.CreateMLCEngine(spec.id, { initProgressCallback: (r) => onProgress(r.progress ?? 0, r.text || '') });
-    return {
+    const wrapper = {
       name: spec.label,
       backend: 'webllm',
+      reloads: 0,
       async generate(messages, opts = {}) {
         const req = { messages, temperature: 0, max_tokens: opts.maxTokens || 320 };
         if (opts.schema) req.response_format = { type: 'json_object', schema: JSON.stringify(opts.schema) };
-        const r = await engine.chat.completions.create(req);
-        return r.choices[0].message.content || '';
+        try {
+          const r = await engine.chat.completions.create(req);
+          return r.choices[0].message.content || '';
+        } catch (e) {
+          // WebLLM runtime faults (e.g. "Object has already been disposed" after grammar-constrained
+          // calls) leave the engine unusable. Reload from the browser cache and retry once. This is an
+          // infrastructure recovery: it never changes what the model is asked or what it answers.
+          if (!/disposed|device|lost|reload|abort|not loaded/i.test(String(e && e.message))) throw e;
+          wrapper.reloads += 1;
+          await engine.reload(spec.id);
+          const r = await engine.chat.completions.create(req);
+          return r.choices[0].message.content || '';
+        }
       },
     };
+    return wrapper;
   }
   const tf = await import(/* @vite-ignore */ TRANSFORMERS_URL);
   const files = new Map();
