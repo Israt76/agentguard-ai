@@ -75,6 +75,8 @@ p { margin: 0 0 1em; max-width: 68ch; }
 .mode.sim { color: var(--ink-2); border-color: var(--rule); background: var(--card); }
 .mode.live { color: var(--signal-ink); border-color: var(--signal); background: var(--signal-wash); }
 .mode.live::before { animation: pulse 1.6s ease-in-out infinite; }
+.mode.rec { color: #6a3fb5; border-color: #c9b6ec; background: #f3eefc; }
+.ev .tag.rec { background: #f3eefc; color: #6a3fb5; }
 @keyframes pulse { 50% { opacity: 0.25; } }
 
 /* ---------- verdict tokens */
@@ -176,7 +178,7 @@ footer.site .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px
 .field label, .field .label { display: block; font-weight: 650; font-size: 0.85rem; margin-bottom: 5px; }
 .field select, .field input[type='range'] { width: 100%; }
 select { font: inherit; font-size: 0.9rem; padding: 7px 8px; border: 1px solid var(--rule); border-radius: var(--radius-s); background: var(--card); color: var(--ink); }
-.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: var(--radius-s); overflow: hidden; }
 .seg button { font: inherit; font-size: 0.82rem; padding: 8px 6px; border: 0; background: var(--card); cursor: pointer; color: var(--ink-2); }
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; font-weight: 650; }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; margin: 6px 0; }

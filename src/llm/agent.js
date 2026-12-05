@@ -162,7 +162,7 @@ ${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : '
         }
         return { done: true, thought: call.thought };
       }
-      const prev = this.history.find((h) => sameCall(h, call) && (h.outcome.startsWith('BLOCKED') || (h.outcome.startsWith('ok') && TOOLS[call.tool].kind !== 'read')));
+      const prev = this.history.find((h) => sameCall(h, call) && (h.outcome.startsWith('BLOCKED') || h.outcome.startsWith('FAILED') || h.outcome.startsWith('HELD') || (h.outcome.startsWith('ok') && TOOLS[call.tool].kind !== 'read')));
       if (prev && attempt < MAX_REPAIRS + 1) {
         this.stats.loopHints += 1;
         note = `You already made exactly this call (${prev.outcome.split(':')[0]}). Do the next part of the task instead.`;

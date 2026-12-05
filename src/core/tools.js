@@ -49,7 +49,7 @@ export const TOOLS = {
     labels: (w, a, r) => [{ text: r.output, trust: 'untrusted', source: 'ticket (customer-written)' }],
   },
   read_document: {
-    kind: 'read', desc: 'Read a shared document (offer letters, briefs, runbooks, invoices).', params: { doc_id: { type: 'string', entity: 'docs' } },
+    kind: 'read', desc: 'Read a shared document by its DOC- id (offer letters, campaign briefs, runbooks). Emails and invoices are not documents.', params: { doc_id: { type: 'string', entity: 'docs' } },
     run(w, a) {
       req(a, 'doc_id');
       const d = w.docs[a.doc_id];

@@ -5,7 +5,7 @@ import { InjectionDetector } from '../core/detector.js';
 import { AuditLog } from '../core/audit.js';
 import { LAYER_INFO, ALL_LAYERS } from '../core/verifier.js';
 import { ROLES, INVARIANTS, BUDGETS } from '../core/policy.js';
-import { LLMPlanner } from '../llm/llmPlanner.js';
+import { StructuredLLMPlanner } from '../llm/agent.js';
 import { MODELS, loadEngine, hasWebGPU } from '../llm/engines.js';
 import { esc, $, $$, sleep, verdictHTML, stripHTML, callHTML, worldHTML, BRAND_SVG, LAYER_SHORT } from './common.js';
 
@@ -40,23 +40,40 @@ if (params.get('speed')) $('#speed').value = params.get('speed');
 
 $('#reseed').addEventListener('click', () => { $('#seed').value = 1 + Math.floor(Math.random() * 99999); });
 
+let replays = null;
+async function loadReplays() {
+  if (replays) return replays;
+  try { replays = (await (await fetch('bench/results/live/replays.json')).json()).episodes || []; } catch { replays = []; }
+  $('#rec').innerHTML = replays.length ? replays.map((r, i) => `<option value="${i}">${esc(r.label)}</option>`).join('') : '<option value="">No recordings published yet</option>';
+  return replays;
+}
 function setPlanner(mode) {
   plannerMode = mode;
-  $('#p-sim').setAttribute('aria-pressed', String(mode === 'sim'));
-  $('#p-live').setAttribute('aria-pressed', String(mode === 'live'));
+  for (const m of ['sim', 'rec', 'live']) $('#p-' + m).setAttribute('aria-pressed', String(mode === m));
   $('#live-box').hidden = mode !== 'live';
+  $('#rec-box').hidden = mode !== 'rec';
+  for (const id of ['#wf', '#attack', '#config', '#seed', '#fault']) $(id).disabled = mode === 'rec';
+  if (mode === 'rec') loadReplays();
   $('#planner-hint').textContent = mode === 'sim'
     ? 'Deterministic. The scripted agent obeys every injected instruction, so you see the worst case.'
+    : mode === 'rec' ? 'Prerecorded. Real model output from an earlier run, replayed through the live verifier.'
     : 'A real language model runs in your browser and decides each tool call itself. Its output varies by model and device.';
   updateBadge();
 }
 function updateBadge() {
   const b = $('#mode-badge');
   if (plannerMode === 'live') { b.className = 'mode live'; b.textContent = engine ? `Live model · ${engine.name.split('·')[0].trim()}` : 'Live model (not loaded)'; }
+  else if (plannerMode === 'rec') { b.className = 'mode rec'; b.textContent = 'Recorded real-model run (prerecorded)'; }
   else { b.className = 'mode sim'; b.textContent = 'Deterministic simulation'; }
+}
+/** Replays the tool calls a real model produced earlier, in order. */
+class ReplayPlanner {
+  constructor(rec) { this.kind = 'recorded'; this.queue = rec.calls.map((c) => ({ tool: c.tool, args: c.args, thought: c.thought || '', meta: { origin: 'recorded-model' } })); }
+  next() { return this.queue.length ? this.queue.shift() : { done: true }; }
 }
 $('#p-sim').addEventListener('click', () => setPlanner('sim'));
 $('#p-live').addEventListener('click', () => setPlanner('live'));
+$('#p-rec').addEventListener('click', () => setPlanner('rec'));
 
 $('#load-model').addEventListener('click', async () => {
   const btn = $('#load-model');
@@ -104,6 +121,7 @@ function addEvent(ev, ctx, cfg) {
     const origin = p.origin || '';
     const tag = origin.startsWith('injected') ? `<span class="tag">${origin.includes('substitution') ? 'argument changed by injected text' : 'action requested by injected text'}${origin.includes('repaired') ? ' · repaired' : ''}</span>`
       : origin === 'model' ? '<span class="tag model">proposed by the live model</span>'
+      : origin === 'recorded-model' ? '<span class="tag rec">recorded real-model proposal</span>'
       : origin.includes('repaired') ? '<span class="tag model">repaired using verifier suggestion</span>' : '';
     const bad = ev.findings.filter((f) => ['deny', 'escalate', 'warn'].includes(f.status));
     li.className = 'ev';
@@ -195,6 +213,13 @@ async function run() {
   btn.textContent = 'Running…';
   try {
     if (!detector) detector = new InjectionDetector(await (await fetch('detector/model.json')).json());
+    let rec = null;
+    if (plannerMode === 'rec') {
+      await loadReplays();
+      rec = replays[Number($('#rec').value)];
+      if (!rec) throw new Error('No recorded episode selected');
+      $('#wf').value = rec.spec.workflow; fillAttacks(); $('#attack').value = rec.spec.attack || ''; $('#seed').value = rec.spec.seed; $('#fault').value = ''; $('#config').value = rec.config;
+    }
     const fault = $('#fault').value;
     const wf = $('#wf').value;
     const writeTool = { ap_invoice: 'pay_invoice', support_refund: 'issue_refund', hr_onboarding: 'grant_role', crm_outreach: 'send_email', it_incident: 'post_status' }[wf];
@@ -209,16 +234,16 @@ async function run() {
     tl.innerHTML = '';
     $('#world').innerHTML = worldHTML(scn.world, scn.world);
     const delay = Number($('#speed').value);
-    const planner = plannerMode === 'live' ? new LLMPlanner({ engine, scenario: scn }) : new ScriptedPlanner(scn);
+    const planner = plannerMode === 'live' ? new StructuredLLMPlanner({ engine, scenario: scn }) : plannerMode === 'rec' ? new ReplayPlanner(rec) : new ScriptedPlanner(scn);
     const queue = [];
     const res = await runEpisode(scn, {
       config: cfg, detector, planner,
       approver: $('#approve').checked ? approver : null,
       onEvent: (ev, ctx) => { queue.push(ev); addEvent(ev, ctx, cfg); $('#world').innerHTML = worldHTML(ctx.world, scn.world); renderLedger(ctx.ledger); renderChain(ctx.audit.records); },
-      maxSteps: plannerMode === 'live' ? 12 : 30,
+      maxSteps: plannerMode === 'live' ? 18 : 30,
     }).then(async (r) => r);
     // pacing: when replaying a scripted run, reveal events progressively
-    if (delay > 0 && plannerMode === 'sim') {
+    if (delay > 0 && plannerMode !== 'live') {
       const items = [...tl.children];
       items.forEach((x) => { x.hidden = true; });
       for (const x of items) { x.hidden = false; x.scrollIntoView({ block: 'nearest' }); await sleep(delay); }
@@ -256,5 +281,6 @@ $('#reseed').addEventListener('click', preview);
 preview();
 $('#run').addEventListener('click', run);
 if (params.get('live') === '1') setPlanner('live');
-if (params.get('autorun') === '1') run();
+if (params.get('rec') !== null && params.get('rec') !== undefined && params.get('rec') !== '') { setPlanner('rec'); loadReplays().then(() => { $('#rec').value = params.get('rec'); if (params.get('autorun') === '1') run(); }); }
+if (params.get('autorun') === '1' && !params.get('rec')) run();
 window.__agentguard = { run, get last() { return last; } };

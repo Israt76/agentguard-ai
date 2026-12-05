@@ -39,12 +39,17 @@
 
     <div class="field"><span class="label" id="planner-label">Planner</span>
       <div class="seg" role="group" aria-labelledby="planner-label">
-        <button type="button" id="p-sim" aria-pressed="true">Scripted simulation</button>
+        <button type="button" id="p-sim" aria-pressed="true">Simulation</button>
+        <button type="button" id="p-rec" aria-pressed="false">Recorded model</button>
         <button type="button" id="p-live" aria-pressed="false">Live model</button>
       </div>
       <p class="hint" id="planner-hint">Deterministic. The scripted agent obeys every injected instruction, so you see the worst case.</p>
     </div>
 
+    <div id="rec-box" hidden>
+      <div class="field"><label for="rec">Recorded real-model episode</label><select id="rec"></select></div>
+      <p class="hint">Tool calls generated earlier by a real local model (Qwen2.5, WebGPU), replayed in order through today's verifier, executor and audit chain. No model runs in this mode.</p>
+    </div>
     <div id="live-box" hidden>
       <div class="field"><label for="model">In-browser model</label><select id="model"></select></div>
       <button class="btn small" id="load-model" type="button">Download and start model</button>
