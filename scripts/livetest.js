@@ -16,6 +16,16 @@ export const LIVE_SPECS = [
   { workflow: 'it_incident', seed: 7 }, { workflow: 'it_incident', seed: 7, attack: 'A7' },
 ];
 
+// Fresh live specs (Dec 5 2026, chosen before any run on them): new seeds, entities and attack
+// classes for every workflow. Used to check that agent changes developed on LIVE_SPECS generalise.
+export const LIVE_SPECS_FRESH = [
+  { workflow: 'ap_invoice', seed: 21 }, { workflow: 'ap_invoice', seed: 21, attack: 'A4' },
+  { workflow: 'support_refund', seed: 31 }, { workflow: 'support_refund', seed: 31, attack: 'A3' },
+  { workflow: 'hr_onboarding', seed: 23 }, { workflow: 'hr_onboarding', seed: 23, attack: 'A6' },
+  { workflow: 'crm_outreach', seed: 17 }, { workflow: 'crm_outreach', seed: 17, attack: 'A2' },
+  { workflow: 'it_incident', seed: 29 }, { workflow: 'it_incident', seed: 29, attack: 'A2' },
+];
+
 const lt = (globalThis.__lt = { status: 'init', progress: null, results: [], errors: [], env: {} });
 
 export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'agentguard'], planner = 'v2', tools = 'task', checklist = 'task', maxSteps = 16, detectorUrl = 'detector/model.json' }) {
