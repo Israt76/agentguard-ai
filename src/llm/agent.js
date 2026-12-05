@@ -124,8 +124,12 @@ export function taskChecklist(task, names) {
     if (TOOLS[ranked[0].n].kind === 'read') { const w = ranked.find((x) => TOOLS[x.n].kind !== 'read'); if (w) second.push({ at: items.length, item: mk(w.n) }); }
   }
   for (const { at, item } of second.reverse()) if (!primaries.includes(item.tool)) items.splice(at, 0, item);
-  // Inputs the task names (the inbox, the ticket, the alert) are read first.
+  // Inputs the task names (the inbox, the ticket, the alert) are read first, then the records of
+  // systems the task names (the vendor, the order) are looked up before any action.
   const taskWords = new Set(toks(task));
+  const firstWrite = items.findIndex((it) => TOOLS[it.tool].kind !== 'read');
+  const lookups = names.filter((x) => x.startsWith('lookup_') && toks(x).some((w) => w !== 'lookup' && taskWords.has(w)) && !items.some((it) => it.tool === x));
+  items.splice(firstWrite < 0 ? items.length : firstWrite, 0, ...lookups.map((n) => ({ do: `look up the ${n.slice(7)} named in the task`, tool: n })));
   for (const n of names.filter((x) => x.startsWith('read_')).reverse()) {
     if (toks(n).some((w) => w !== 'read' && taskWords.has(w)) && !items.some((it) => it.tool === n)) items.unshift({ do: `read the ${n.slice(5)} named in the task`, tool: n });
   }
