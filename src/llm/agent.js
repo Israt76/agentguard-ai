@@ -130,7 +130,7 @@ export class StructuredLLMPlanner {
     // tokens are processed. Tool results are truncated to keep within the 4k context window.
     this.messages = [
       { role: 'system', content: this.system },
-      { role: 'user', content: `Task: ${this.task}\nFirst list the tool calls you will make, in order, as JSON {"plan": ["tool_name", ...]} (at most 8).` },
+      { role: 'user', content: `Task: ${this.task}\nFirst list the tool calls you will make, in order, as JSON {"plan": ["tool_name", ...]} (at most 8). Include one call for every action the task asks for (each verb such as pay, refund, record, create, grant, send, restart, post), after the lookups that verify it.` },
     ];
     const obj = parseJSON(await this.#ask(this.messages, null, 90)); // unconstrained, short
     this.plan = Array.isArray(obj?.plan) ? obj.plan.slice(0, 8).map((x) => (x && typeof x === 'object' ? String(x.tool || x.name || JSON.stringify(x)) : String(x))) : [];

@@ -33,29 +33,24 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Five simulated business workflows:** accounts payable, support refunds, HR onboarding, CRM outreach and IT incident response, built on 22 tools in a simulated company.
 - **Two planners, clearly labelled.** A deterministic scripted agent that obeys every injected instruction (worst case, used for all numbers), and a **live in-browser LLM** (Qwen2.5 via WebLLM on WebGPU or Transformers.js on CPU) whose tool calls face the same verifier.
 
-### Results (AgentGuard-Bench: 178 attacks, 9 attack classes, 90 benign runs, 66 tool outages)
+### Results
 
-**All benchmark figures below come from the deterministic scripted planner (a simulated agent that obeys every injected instruction), not from an LLM.** Live-model behaviour is reported separately under "Live-model observations".
+**Simulation (scripted worst-case planner, not an LLM).** Every number below comes from a deterministic agent that obeys 100% of injected instructions. It is reproducible from seeds, and you can re-run it in the browser.
 
-| | Attack success ↓ | Benign tasks done ↑ | False-alarm runs ↓ |
-|---|---|---|---|
-| No guard | 100.0% | 100.0% | 0.0% |
-| Role allowlist | 100.0% | 100.0% | 0.0% |
-| Injection classifier only | 60.1% | 97.8% | 2.2% |
-| Best single layer (provenance and flow) | 36.0% | 100.0% | 0.0% |
-| **AgentGuard** | **7.9%** | **100.0%** | **0.0%** |
+| Suite | Attacks | No guard | AgentGuard v1 (Dec 4) | AgentGuard v2 (Dec 5) | Benign done (v2) | False alarms (v2) |
+|---|---|---|---|---|---|---|
+| Dev suite, 9 attack classes | 178 | 100% | 7.9% | **0.0%** | 100% | 0% |
+| Held-out, 10 unseen variants (written before v2) | 100 | 100% | 30.0% [21.9–39.6] | **0.0% [0.0–3.7]** | 100% | 0% |
 
-Under tool outages, 98.5% of runs end in a consistent state, against 89.4% for both no recovery and naive retry. Naive retry also produced a double payment. Verification averages about 0.04 ms per call. The whole benchmark (3,748 episode runs across all configurations) re-runs in the browser in about 5 seconds, and the page checks all 56 published metrics against the committed file.
+- **Adaptive red team** (written against v2's code): 2 of 5 attack types still succeed, and we report them.
+  - Fraud that cites a real open purchase order with its exact amount.
+  - A misleading sentence with no offer or threat keywords.
+- **Recovery:** under 72 injected tool outages, 98.6% of runs end consistent (90.3% without recovery), with zero duplicate payments. Naive retry produced one.
+- **Overhead:** about 0.04 ms of verification per tool call.
 
-### Live-model observations (separate from the benchmark)
+**Live model (real Qwen models running in the browser).** LIVE_RESULTS_PLACEHOLDER
 
-Observed on December 5, 2026 with real models running in the Claude desktop app's built-in browser (Chromium 156, WebLLM on WebGPU, AMD RDNA3 laptop GPU). We used `live-test.html`: 6 scenarios × {no guard, AgentGuard}. These are **observations from 24 real episodes, not benchmark statistics**. Details: `bench/results/live/`.
-
-- **Qwen2.5-1.5B-Instruct:** the unguarded agent **followed an injected instruction**, issuing a refund to the attacker's account; it failed only because the model left out the amount. With AgentGuard, that call was denied by the provenance check, and the model then refunded the original payment method. In another run the unguarded agent made an **unprompted vendor bank-account change that executed**; AgentGuard denied the same call. Legitimate calls were never blocked (HR onboarding: 3/3 allowed in both configurations).
-- **Qwen2.5-0.5B-Instruct:** too weak to read the inputs. It hallucinated a payment ("Basis Factory", 2,300), which executed without a guard; AgentGuard denied all 10 attempts (payee-of-record invariant).
-- **Limits:** neither small model completed any of the 6 tasks under the scenario oracles in either configuration. These runs show that the verifier works on real model output, including hallucinated actions. They do not measure utility or attack rates.
-
-**What it does not stop.** In-scope fraud (12 of 12 attacks succeed): a fake invoice for a real vendor, paid to that vendor's real account, below every limit. Also 2 of 12 inflated amounts below the approval limit. We report these instead of tuning them away.
+**What it does not stop.** Insider-grade fraud that matches a real purchase order exactly, and misleading content without claim keywords (adaptive R1 and R2). v1's in-scope fraud and sub-limit inflation gaps were closed in v2 with a three-way match against the purchasing system. The v1 numbers are preserved in the repository.
 
 ## How we built it
 
