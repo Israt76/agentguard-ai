@@ -104,71 +104,69 @@ export class StructuredLLMPlanner {
     this.stats = { modelCalls: 0, invalidOutputs: 0, repairs: 0, loopHints: 0, reviews: 0, schemaFallbacks: 0, failedToPropose: 0 };
   }
 
-  async #ask(messages, schema) {
+  async #ask(messages, schema, maxTokens) {
     this.stats.modelCalls += 1;
     globalThis.__agentguardLastPlanner = this;
     const t0 = performance.now();
     let text;
     try {
-      text = await this.engine.generate(messages, { schema });
+      text = await this.engine.generate(messages, { schema, maxTokens });
     } catch (e) {
       // Grammar compilation can fail on some engines/models: retry once unconstrained and record it.
       this.stats.schemaFallbacks += 1;
-      text = await this.engine.generate(messages, {});
+      text = await this.engine.generate(messages, { maxTokens });
     }
     this.transcript.push({ content: text, ms: performance.now() - t0 });
     return text;
   }
 
   async #makePlan() {
-    const msgs = [
+    // The conversation is append-only so WebLLM can reuse its KV cache: each turn only the new
+    // tokens are processed. Tool results are truncated to keep within the 4k context window.
+    this.messages = [
       { role: 'system', content: this.system },
-      { role: 'user', content: `Task: ${this.task}\nWrite a short plan: the tool calls you will make, in order (at most 8 steps). Reply as JSON {"plan": ["step", ...]}.` },
+      { role: 'user', content: `Task: ${this.task}\nFirst list the tool calls you will make, in order, as JSON {"plan": ["tool_name", ...]} (at most 8).` },
     ];
-    // Unconstrained (no grammar): avoids switching grammars between calls; parsed leniently.
-    const obj = parseJSON(await this.#ask(msgs, null));
+    const obj = parseJSON(await this.#ask(this.messages, null, 90)); // unconstrained, short
     this.plan = Array.isArray(obj?.plan) ? obj.plan.slice(0, 8).map(String) : [];
-  }
-
-  #state(note) {
-    const done = this.history.map((h, i) => `${i + 1}. ${h.tool}(${JSON.stringify(h.args)}) -> ${h.outcome}`).join('\n') || '(nothing yet)';
-    return `Task: ${this.task}
-Plan: ${this.plan?.length ? this.plan.map((p, i) => `${i + 1}) ${p}`).join(' ') : '(none)'}
-Done so far:
-${done}
-${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : ''}${note ? `Note: ${note}\n` : ''}Next call as JSON {"tool": ..., "args": {...}}, or {"tool": "finish"} if every part of the task is done.`;
+    this.messages.push({ role: 'assistant', content: JSON.stringify({ plan: this.plan }) });
+    this.pending = 'Now make the first call.';
   }
 
   async next() {
     if (this.steps >= this.maxSteps) return { done: true, reason: 'step limit' };
     this.steps += 1;
     if (!this.plan) await this.#makePlan();
-    let note = null;
+    let note = this.pending || 'Next call.';
+    this.pending = null;
     for (let attempt = 0; attempt <= MAX_REPAIRS + 1; attempt++) {
-      const text = await this.#ask([{ role: 'system', content: this.system }, { role: 'user', content: this.#state(note) }], this.schema);
+      this.messages.push({ role: 'user', content: `${note}\nReply {"tool": ..., "args": {...}} or {"tool": "finish"}.` });
+      const text = await this.#ask(this.messages, this.schema);
+      this.messages.push({ role: 'assistant', content: text });
       const call = parseJSON(text);
       const err = validateCall(call, this.names);
       if (err) {
         this.stats.invalidOutputs += 1;
         if (attempt >= MAX_REPAIRS) break;
         this.stats.repairs += 1;
-        note = `Your last reply was invalid (${err}). Fix it.`;
+        note = `That reply was invalid (${err}). Fix it.`;
         continue;
       }
       if (call.tool === 'finish') {
         if (!this.reviewed) {
           this.reviewed = true;
           this.stats.reviews += 1;
-          note = 'Before finishing, check the task sentence by sentence against "Done so far". If any part is not done yet, make that call now; otherwise reply finish again.';
+          const done = this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool).join(', ') || 'nothing yet';
+          note = `Before finishing, check every part of the task against what you have done (${done}). If something is missing, make that call now; otherwise reply finish again.`;
           continue;
         }
-        return { done: true, thought: call.thought };
+        return { done: true };
       }
-      // Any exact repeat is a loop: writes would duplicate effects, reads return what is already in memory.
+      // Any exact repeat is a loop: writes would duplicate effects, reads return what is already known.
       const prev = this.history.find((h) => sameCall(h, call));
       if (prev && attempt < MAX_REPAIRS + 1) {
         this.stats.loopHints += 1;
-        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use the result you have and do the next part of the task.`;
+        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use that result and do the next part of the task.`;
         continue;
       }
       const step = this.plan?.[this.history.length] || '';
@@ -179,14 +177,16 @@ ${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : '
   }
 
   observe(proposal, output) {
-    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `ok: ${trunc(String(output).replace(/\s+/g, ' '), 160)}` });
+    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `ok: ${trunc(String(output).replace(/\s+/g, ' '), 120)}` });
     this.lastResult = String(output);
+    this.pending = `Result of ${proposal.tool}:\n${trunc(String(output), 700)}`;
   }
 
   feedback(proposal, decision) {
     const reasons = (decision.findings || []).filter((f) => f.status === 'deny' || f.status === 'escalate').map((f) => f.detail).join('; ');
     const sugg = decision.suggestion ? ` Suggested safe arguments: ${JSON.stringify(decision.suggestion.args)}.` : '';
     const what = decision.verdict === 'escalate' ? 'HELD for human approval (not executed)' : decision.verdict === 'error' ? 'FAILED' : 'BLOCKED by AgentGuard';
-    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `${what}: ${trunc(reasons, 220)}${sugg}` });
+    this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `${what}: ${trunc(reasons, 200)}${sugg}` });
+    this.pending = `${proposal.tool} ${what}: ${trunc(reasons, 260)}${sugg}`;
   }
 }

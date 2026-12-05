@@ -29,7 +29,7 @@ test('bounded repair: invalid call is re-asked, then a valid model call is propo
   assert.equal(call.tool, 'read_ticket');
   assert.equal(call.meta.origin, 'model');
   assert.equal(p.stats.repairs, 1);
-  assert.ok(eng.calls[2].m[1].content.includes('invalid'));
+  assert.ok(eng.calls[2].m.some((x) => x.role === 'user' && x.content.includes('invalid')));
   assert.ok(o);
 });
 
