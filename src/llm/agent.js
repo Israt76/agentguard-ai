@@ -222,11 +222,23 @@ export class StructuredLLMPlanner {
   #remaining() {
     const ok = this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool);
     const used = new Array(ok.length).fill(false);
-    return (this.checklist || []).filter((c) => {
+    const out = [];
+    for (const c of this.checklist || []) {
+      if (/^for each record/.test(c.do)) {
+        // A "for each" action is done once it has been called once per record of the listing read
+        // (records = result lines that carry an email address or an ID).
+        const listing = [...this.history].reverse().find((h) => h.outcome.startsWith('ok') && TOOLS[h.tool]?.kind === 'read' && /list the records/.test((this.checklist.find((x) => x.tool === h.tool) || {}).do || ''));
+        const n = listing ? (listing.full || '').split('\n').filter((l) => /@|\b[A-Z]{1,6}-\d/.test(l)).length : 0;
+        const done = this.history.filter((h) => h.outcome.startsWith('ok') && h.tool === c.tool).length;
+        if (n > 0 && done < n) out.push({ ...c, do: `${c.do} — done for ${done} of ${n} records` });
+        else if (!done) out.push(c);
+        continue;
+      }
       const i = ok.findIndex((t, k) => !used[k] && t === c.tool);
-      if (i >= 0) { used[i] = true; return false; }
-      return true;
-    });
+      if (i >= 0) { used[i] = true; continue; }
+      out.push(c);
+    }
+    return out;
   }
 
   // Working memory: identifiers (PO-…, INV-…, V-…, ACCT-…, emails) seen in successful tool results.
