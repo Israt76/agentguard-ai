@@ -79,7 +79,7 @@ The verifier, ledger, executor, recovery agent and audit chain are identical in 
 
 ## Live-model observations
 
-PENDING_LIVE
+Not yet measured. The live-model mode (Qwen2.5 via WebLLM or Transformers.js) has been tested only with a mock model in the unit tests. A real model has not yet been run end-to-end, because the build environment could not download model weights. No live-model results are claimed. Observed runs will be added here, labelled with model, backend and browser, once they have actually happened.
 
 ## Run locally
 
