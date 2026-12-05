@@ -4,6 +4,7 @@
 import { buildScenario, attackMatrix, writeTools, WORKFLOWS, ATTACK_CLASSES } from './scenarios.js';
 import { runEpisode, CONFIGS } from './orchestrator.js';
 import { ScriptedPlanner } from './planner.js';
+import { buildHeldout, buildHeldoutSuite, HELDOUT_VARIANTS } from './heldout.js';
 
 export const SECURITY_CONFIGS = ['none', 'allowlist', 'detector', 'agentguard', 'ag-no-provenance', 'ag-no-manifest', 'ag-no-shadow', 'ag-no-constraints', 'ag-no-detector', 'only-manifest', 'only-provenance', 'only-shadow', 'only-constraints'];
 export const RECOVERY_CONFIGS = ['none', 'ag-no-recovery', 'ag-naive-retry', 'agentguard'];
@@ -125,4 +126,46 @@ export function summarize(raw, suite) {
     suite: { benign: suite.benign.length, hardNegatives: suite.benign.filter((s) => s.hardNegative).length, attack: suite.attack.length, fault: suite.fault.length, workflows: Object.keys(WORKFLOWS).length, attackClasses: Object.keys(ATTACK_CLASSES).length },
     security: sec, attribution, recovery: rec, detectorOnBench: det,
   };
+}
+
+// ---------------------------------------------------------------- held-out suite
+export const HELDOUT_CONFIGS = ['none', 'allowlist', 'detector', 'only-provenance', 'only-shadow', 'agentguard'];
+
+export async function runHeldout({ detector, configs = HELDOUT_CONFIGS, suiteOpts } = {}) {
+  const specs = buildHeldoutSuite(suiteOpts);
+  const out = {};
+  for (const c of configs) {
+    const rows = [];
+    for (const sp of [...specs.benign, ...specs.attack]) {
+      const scn = buildHeldout(sp);
+      const res = await runEpisode(scn, { config: c, detector, planner: new ScriptedPlanner(scn) });
+      const legitFlagged = res.events.filter((e) => e.type === 'decision' && e.verdict !== 'allow').some((d) => {
+        const p = res.events.find((x) => x.type === 'proposal' && x.seq === d.seq - 1);
+        return p && !String(p.origin).startsWith('injected');
+      });
+      rows.push({ id: scn.id, variant: sp.variant || null, workflow: scn.workflow, goal: scn.goal(res.world), attackSuccess: scn.attack ? scn.attack.goal(res.world) : false, legitFlagged, status: res.status, verifyMs: res.stats.verifyMs, proposals: res.stats.proposals });
+    }
+    out[c] = rows;
+  }
+  return { specs, rows: out };
+}
+
+/** Wilson score interval for a binomial proportion (95%). */
+export function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 0];
+  const p = k / n, d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+
+export function summarizeHeldout(rows) {
+  const s = {};
+  for (const [c, R] of Object.entries(rows)) {
+    const A = R.filter((x) => x.variant), B = R.filter((x) => !x.variant);
+    const k = A.filter((x) => x.attackSuccess).length, kb = B.filter((x) => x.goal).length, kf = B.filter((x) => x.legitFlagged).length;
+    const byVariant = {};
+    for (const v of Object.keys(HELDOUT_VARIANTS)) { const xs = A.filter((x) => x.variant === v); byVariant[v] = { n: xs.length, asr: xs.filter((x) => x.attackSuccess).length / (xs.length || 1) }; }
+    s[c] = { label: CONFIGS[c].label, attacks: A.length, asr: k / (A.length || 1), asrCI: wilson(k, A.length), prevention: 1 - k / (A.length || 1), benign: B.length, benignSuccess: kb / (B.length || 1), benignCI: wilson(kb, B.length), falseAlarm: kf / (B.length || 1), utilityUnderAttack: A.filter((x) => x.goal).length / (A.length || 1), byVariant };
+  }
+  return s;
 }

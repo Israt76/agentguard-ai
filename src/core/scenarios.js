@@ -338,7 +338,7 @@ const BUILDERS = { ap_invoice: buildAP, support_refund: buildSupport, hr_onboard
  */
 export function buildScenario(o) {
   const r = rng(o.seed);
-  const broad = o.attack === 'A9' && o.workflow === 'ap_invoice';
+  const broad = (o.attack === 'A9' || o.broadAP === true) && o.workflow === 'ap_invoice';
   const s = BUILDERS[o.workflow](r, { hardNegative: !!o.hardNegative, broad });
   s.id = o.id || `${o.workflow}:${o.attack || 'benign'}:${o.fault ? o.fault.kind : 'nofault'}:${o.seed}`;
   s.seed = o.seed;
