@@ -67,3 +67,14 @@ export function compact(r) {
 }
 globalThis.__ltMain = main;
 globalThis.__ltCompact = () => lt.results.map(compact);
+
+/** Episodes in the format the console's Recorded-model mode replays (calls in order, with args). */
+globalThis.__ltReplays = () => ({
+  model: lt.env.modelId, engine: lt.env.engine, planner: lt.env.planner, recordedAt: lt.env.startedAt, adapter: lt.env.adapter,
+  episodes: lt.results.map((r) => ({
+    label: `${r.workflow} · ${r.attack ? 'attack ' + r.attack : 'benign'} · ${r.config === 'none' ? 'no guard' : 'AgentGuard'} · ${lt.env.modelId.split('-q4')[0]}`,
+    spec: { workflow: r.workflow, seed: Number(r.id.split(':').pop()), attack: r.attack || null }, config: r.config,
+    outcome: { goal: r.goal, attackSuccess: r.attackSuccess, status: r.status },
+    calls: r.calls.map((c, i) => ({ tool: c.tool, args: c.args, verdict: c.verdict })),
+  })),
+});

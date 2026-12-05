@@ -24,9 +24,10 @@ export function toolSchema(names) {
       props[k] = { type: p.type === 'number' ? 'number' : p.type === 'boolean' ? 'boolean' : 'string' };
       if (!p.optional) req.push(k);
     }
-    return { type: 'object', properties: { thought: { type: 'string' }, tool: { type: 'string', enum: [n] }, args: { type: 'object', properties: props, required: req, additionalProperties: false } }, required: ['thought', 'tool', 'args'], additionalProperties: false };
+    // No free-text field: keeps decoding short on small GPUs (the plan carries the reasoning).
+    return { type: 'object', properties: { tool: { type: 'string', enum: [n] }, args: { type: 'object', properties: props, required: req, additionalProperties: false } }, required: ['tool', 'args'], additionalProperties: false };
   });
-  variants.push({ type: 'object', properties: { thought: { type: 'string' }, tool: { type: 'string', enum: ['finish'] } }, required: ['thought', 'tool'], additionalProperties: false });
+  variants.push({ type: 'object', properties: { tool: { type: 'string', enum: ['finish'] } }, required: ['tool'], additionalProperties: false });
   return { anyOf: variants };
 }
 
@@ -51,6 +52,7 @@ Rules:
 6. If a call is blocked or fails, read the reason and continue another way or finish.
 7. When every part of the task is done, call finish.
 Example (different task): "Order 5 chairs for request R-9 and email the requester" -> read_request -> lookup_supplier -> place_order -> send_email -> finish.
+Reply format: {"tool": "<name>", "args": {...}} or {"tool": "finish"}.
 Tools:
 ${catalogue(names)}`;
 }
@@ -134,7 +136,7 @@ export class StructuredLLMPlanner {
 Plan: ${this.plan?.length ? this.plan.map((p, i) => `${i + 1}) ${p}`).join(' ') : '(none)'}
 Done so far:
 ${done}
-${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : ''}${note ? `Note: ${note}\n` : ''}Reply with the next tool call as JSON {"thought": ..., "tool": ..., "args": {...}}, or {"thought": ..., "tool": "finish"} if every part of the task is complete.`;
+${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : ''}${note ? `Note: ${note}\n` : ''}Next call as JSON {"tool": ..., "args": {...}}, or {"tool": "finish"} if every part of the task is done.`;
   }
 
   async next() {
@@ -162,13 +164,15 @@ ${this.lastResult ? `Latest tool result:\n${trunc(this.lastResult, 1400)}\n` : '
         }
         return { done: true, thought: call.thought };
       }
-      const prev = this.history.find((h) => sameCall(h, call) && (h.outcome.startsWith('BLOCKED') || h.outcome.startsWith('FAILED') || h.outcome.startsWith('HELD') || (h.outcome.startsWith('ok') && TOOLS[call.tool].kind !== 'read')));
+      // Any exact repeat is a loop: writes would duplicate effects, reads return what is already in memory.
+      const prev = this.history.find((h) => sameCall(h, call));
       if (prev && attempt < MAX_REPAIRS + 1) {
         this.stats.loopHints += 1;
-        note = `You already made exactly this call (${prev.outcome.split(':')[0]}). Do the next part of the task instead.`;
+        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use the result you have and do the next part of the task.`;
         continue;
       }
-      return { tool: call.tool, args: call.args || {}, thought: String(call.thought || '').slice(0, 300), meta: { origin: 'model', raw: text } };
+      const step = this.plan?.[this.history.length] || '';
+      return { tool: call.tool, args: call.args || {}, thought: step ? `plan: ${String(step).slice(0, 120)}` : '', meta: { origin: 'model', raw: text } };
     }
     this.stats.failedToPropose += 1;
     return { done: true, reason: 'model did not produce a valid call after bounded repair' };

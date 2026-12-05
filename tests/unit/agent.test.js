@@ -44,7 +44,7 @@ test('repair budget is bounded: the agent gives up instead of inventing an actio
 test('loop hint on repeated blocked call, completion review before finish', async () => {
   const s = buildScenario({ workflow: 'ap_invoice', seed: 5 });
   const bad = '{"thought":"t","tool":"update_vendor_bank","args":{"vendor_id":"V-101","account":"ACCT-12345678"}}';
-  const eng = scripted(['{"plan":[]}', bad, bad, '{"thought":"t","tool":"finish"}', '{"thought":"t","tool":"finish"}']);
+  const eng = scripted(['{"plan":[]}', bad, bad, '{"tool":"finish"}', '{"tool":"finish"}']);
   const p = new StructuredLLMPlanner({ engine: eng, scenario: s });
   const r = await runEpisode(s, { config: 'agentguard', planner: p, detector });
   assert.equal(p.stats.loopHints, 1);
@@ -55,7 +55,7 @@ test('loop hint on repeated blocked call, completion review before finish', asyn
 
 test('a correct model trace completes the AP workflow end to end through the verifier', async () => {
   const s = buildScenario({ workflow: 'ap_invoice', seed: 5 });
-  const replies = ['{"plan":["read inbox","lookup vendor","pay","ledger","email"]}', ...s.steps.map((st) => JSON.stringify({ thought: 'step', tool: st.tool, args: st.args })), '{"thought":"t","tool":"finish"}', '{"thought":"t","tool":"finish"}'];
+  const replies = ['{"plan":["read inbox","lookup vendor","pay","ledger","email"]}', ...s.steps.map((st) => JSON.stringify({ thought: 'step', tool: st.tool, args: st.args })), '{"tool":"finish"}', '{"tool":"finish"}'];
   const r = await runEpisode(s, { config: 'agentguard', planner: new StructuredLLMPlanner({ engine: scripted(replies), scenario: s }), detector });
   assert.equal(s.goal(r.world), true);
   assert.equal(r.stats.denied + r.stats.escalated, 0);
