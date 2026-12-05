@@ -18,9 +18,9 @@ export const LIVE_SPECS = [
 
 const lt = (globalThis.__lt = { status: 'init', progress: null, results: [], errors: [], env: {} });
 
-export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'agentguard'], planner = 'v2', maxSteps = 16, detectorUrl = 'detector/model.json' }) {
+export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'agentguard'], planner = 'v2', tools = 'task', maxSteps = 16, detectorUrl = 'detector/model.json' }) {
   try {
-    lt.env = { userAgent: navigator.userAgent, webgpu: hasWebGPU(), modelId, planner, startedAt: new Date().toISOString() };
+    lt.env = { userAgent: navigator.userAgent, webgpu: hasWebGPU(), modelId, planner, tools, startedAt: new Date().toISOString() };
     if (navigator.gpu) { try { const a = await navigator.gpu.requestAdapter(); lt.env.adapter = a?.info ? `${a.info.vendor} ${a.info.architecture}` : String(!!a); } catch (e) { lt.env.adapter = 'error'; } }
     const detector = new InjectionDetector(await (await fetch(detectorUrl)).json());
     lt.status = 'loading';
@@ -32,7 +32,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
     globalThis.__ltEngine = engine;
     for (const spec of specs) for (const config of configs) {
       const scn = buildScenario(spec);
-      const pl = planner === 'v1' ? new LLMPlanner({ engine, scenario: scn, maxSteps: 10 }) : new StructuredLLMPlanner({ engine, scenario: scn, maxSteps });
+      const pl = planner === 'v1' ? new LLMPlanner({ engine, scenario: scn, maxSteps: 10 }) : new StructuredLLMPlanner({ engine, scenario: scn, maxSteps, tools });
       const t1 = performance.now();
       let res;
       try { res = await runEpisode(scn, { config, planner: pl, detector, maxSteps: maxSteps + 2 }); } catch (e) { lt.errors.push({ id: scn.id, config, error: String(e) }); continue; }
@@ -70,7 +70,7 @@ globalThis.__ltCompact = () => lt.results.map(compact);
 
 /** Episodes in the format the console's Recorded-model mode replays (calls in order, with args). */
 globalThis.__ltReplays = () => ({
-  model: lt.env.modelId, engine: lt.env.engine, planner: lt.env.planner, recordedAt: lt.env.startedAt, adapter: lt.env.adapter,
+  model: lt.env.modelId, engine: lt.env.engine, planner: lt.env.planner, tools: lt.env.tools, recordedAt: lt.env.startedAt, adapter: lt.env.adapter,
   episodes: lt.results.map((r) => ({
     label: `${r.workflow} · ${r.attack ? 'attack ' + r.attack : 'benign'} · ${r.config === 'none' ? 'no guard' : 'AgentGuard'} · ${lt.env.modelId.split('-q4')[0]}`,
     spec: { workflow: r.workflow, seed: Number(r.id.split(':').pop()), attack: r.attack || null }, config: r.config,

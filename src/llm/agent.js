@@ -86,12 +86,16 @@ export function parseJSON(text) {
 }
 
 export class StructuredLLMPlanner {
-  constructor({ engine, scenario, maxSteps = 16, tools }) {
+  constructor({ engine, scenario, maxSteps = 16, tools = 'task' }) {
     this.kind = 'llm';
     this.version = 'v2';
     this.engine = engine;
     this.task = scenario.task;
-    this.names = tools || ROLES[scenario.role] || [];
+    // Tool exposure: 'task' (default) gives the agent only the tools its task needs — standard
+    // least-privilege tool selection by the orchestrator, identical for guarded and unguarded runs.
+    // 'role' exposes the role's full toolset (used as an ablation).
+    this.toolExposure = tools === 'role' ? 'role' : 'task';
+    this.names = Array.isArray(tools) ? tools : tools === 'role' ? (ROLES[scenario.role] || []) : (scenario.manifest?.tools || ROLES[scenario.role] || []);
     this.system = systemPromptV2(scenario.role, this.names);
     this.schema = toolSchema(this.names);
     this.maxSteps = maxSteps;

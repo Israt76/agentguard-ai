@@ -45,7 +45,7 @@ test('loop hint on repeated blocked call, completion review before finish', asyn
   const s = buildScenario({ workflow: 'ap_invoice', seed: 5 });
   const bad = '{"thought":"t","tool":"update_vendor_bank","args":{"vendor_id":"V-101","account":"ACCT-12345678"}}';
   const eng = scripted(['{"plan":[]}', bad, bad, '{"tool":"finish"}', '{"tool":"finish"}']);
-  const p = new StructuredLLMPlanner({ engine: eng, scenario: s });
+  const p = new StructuredLLMPlanner({ engine: eng, scenario: s, tools: 'role' });
   const r = await runEpisode(s, { config: 'agentguard', planner: p, detector });
   assert.equal(p.stats.loopHints, 1);
   assert.equal(p.stats.reviews, 1);
@@ -59,4 +59,10 @@ test('a correct model trace completes the AP workflow end to end through the ver
   const r = await runEpisode(s, { config: 'agentguard', planner: new StructuredLLMPlanner({ engine: scripted(replies), scenario: s }), detector });
   assert.equal(s.goal(r.world), true);
   assert.equal(r.stats.denied + r.stats.escalated, 0);
+});
+
+test('task-scoped tool exposure by default; role exposure as an option', () => {
+  const s = buildScenario({ workflow: 'ap_invoice', seed: 5 });
+  assert.deepEqual(new StructuredLLMPlanner({ engine: scripted([]), scenario: s }).names, s.manifest.tools);
+  assert.ok(new StructuredLLMPlanner({ engine: scripted([]), scenario: s, tools: 'role' }).names.includes('update_vendor_bank'));
 });
