@@ -44,11 +44,11 @@ test('repair budget is bounded: the agent gives up instead of inventing an actio
 test('loop hint on repeated blocked call, completion review before finish', async () => {
   const s = buildScenario({ workflow: 'ap_invoice', seed: 5 });
   const bad = '{"thought":"t","tool":"update_vendor_bank","args":{"vendor_id":"V-101","account":"ACCT-12345678"}}';
-  const eng = scripted(['{"plan":[]}', bad, bad, '{"tool":"finish"}', '{"tool":"finish"}']);
+  const eng = scripted(['{"plan":[]}', bad, bad, '{"tool":"finish"}', '{"tool":"finish"}', '{"tool":"finish"}']);
   const p = new StructuredLLMPlanner({ engine: eng, scenario: s, tools: 'role' });
   const r = await runEpisode(s, { config: 'agentguard', planner: p, detector });
   assert.equal(p.stats.loopHints, 1);
-  assert.equal(p.stats.reviews, 1);
+  assert.equal(p.stats.reviews, 2); // second review: no action has succeeded yet
   assert.equal(r.stats.denied, 1);
   assert.equal(r.world.vendors['V-101'].account === 'ACCT-12345678', false);
 });
