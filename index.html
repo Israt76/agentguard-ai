@@ -90,7 +90,7 @@
     </div>
   </div>
   <div class="callout">
-    <p><b>Where AgentGuard fails.</b> <span id="limits">Attacks that use only trusted, in-scope values — a fake invoice for a real vendor under every limit, or a misleading sentence in an otherwise legitimate email — get through. Moderately inflated invoice amounts below the approval limit also get through. These are reported, not hidden.</span></p>
+    <p><b>Where AgentGuard fails.</b> <span id="limits">Fraud that cites a real open purchase order with its exact amount, and a misleading sentence that uses no offer or threat keywords, still get through (adaptive red-team cases R1 and R2). On 100 held-out attacks written before the v2 defences, 0 succeeded (95% CI 0–3.7%), but a held-out set of this size cannot rule out rarer bypasses. These limits are reported, not hidden.</span></p>
   </div>
   <p><a href="benchmark.html">Full results, per attack class, ablations and the re-run button</a></p>
 </div></section>
@@ -101,7 +101,7 @@
     <p><span class="mode sim">Deterministic simulation</span></p>
     <p>The benchmark uses a scripted planner that obeys every injected instruction. It is not a language model. It shows the worst case and makes every number reproducible from a seed.</p>
     <p><span class="mode live">Live model</span></p>
-    <p>In the console, switch to a real Qwen2.5 model running on your GPU through WebLLM, or on your CPU through Transformers.js. It reads the same poisoned inbox and its tool calls face the same verifier. Its behaviour varies by model and device, so it is not used for the benchmark numbers.</p>
+    <p>In the console, replay a recorded run of a real Qwen model, or run one live on your GPU through WebLLM (or on your CPU through Transformers.js). It reads the same poisoned inbox and its tool calls face the same verifier. Its behaviour varies by model and device, so its results are reported separately in the README, never mixed into the benchmark numbers.</p>
   </div>
   <div>
     <h2>How this differs from prior work</h2>

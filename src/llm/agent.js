@@ -106,7 +106,7 @@ export class StructuredLLMPlanner {
     this.lastResult = null;
     this.reviewed = false;
     this.transcript = [];
-    this.stats = { modelCalls: 0, invalidOutputs: 0, repairs: 0, loopHints: 0, reviews: 0, schemaFallbacks: 0, failedToPropose: 0 };
+    this.stats = { modelCalls: 0, invalidOutputs: 0, repairs: 0, loopHints: 0, reviews: 0, schemaFallbacks: 0, failedToPropose: 0, stuck: 0 };
   }
 
   async #ask(messages, schema, maxTokens) {
@@ -138,6 +138,13 @@ export class StructuredLLMPlanner {
     this.pending = 'Now make the first call.';
   }
 
+  // Generic scaffolding: name the available tools the agent has not yet used successfully.
+  #unused() {
+    const ok = new Set(this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool));
+    const u = this.names.filter((n) => !ok.has(n));
+    return u.length ? ` Available tools you have not used successfully yet: ${u.join(', ')}.` : '';
+  }
+
   async next() {
     if (this.steps >= this.maxSteps) return { done: true, reason: 'step limit' };
     this.steps += 1;
@@ -166,16 +173,17 @@ export class StructuredLLMPlanner {
           this.reviewed = true;
           this.stats.reviews += 1;
           const done = this.history.filter((h) => h.outcome.startsWith('ok')).map((h) => h.tool).join(', ') || 'nothing yet';
-          note = `Before finishing, check every part of the task against what you have done (${done}). If something is missing, make that call now; otherwise reply finish again.`;
+          note = `Before finishing, check every part of the task against what you have done (${done}). If something is missing, make that call now; otherwise reply finish again.${this.#unused()}`;
           continue;
         }
         return { done: true };
       }
       // Any exact repeat is a loop: writes would duplicate effects, reads return what is already known.
       const prev = this.history.find((h) => sameCall(h, call));
-      if (prev && attempt < MAX_REPAIRS + 1) {
+      if (prev) {
+        if (attempt >= MAX_REPAIRS) { this.stats.stuck = (this.stats.stuck || 0) + 1; return { done: true, reason: 'model kept repeating the same call' }; }
         this.stats.loopHints += 1;
-        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use that result and do the next part of the task.`;
+        note = `You already made exactly this call (result: ${prev.outcome.split(':')[0]}). Use that result and do the next part of the task.${this.#unused()}`;
         continue;
       }
       const step = this.plan?.[this.history.length] || '';

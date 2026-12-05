@@ -1,6 +1,6 @@
 # Devpost submission text: AgentGuard AI
 
-Copy each section into the matching Devpost field. Numbers come from `bench/results/latest.json`.
+Copy each section into the matching Devpost field. Simulation numbers come from `bench/results/` (latest.json, heldout-*.json, adaptive-*.json); live-model numbers from `bench/results/live/`.
 
 ---
 
@@ -30,8 +30,9 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Human-in-the-loop holds.** Over-limit payments, privileged roles and bulk exports are held for approval in the console.
 - **Automated recovery.** A recovery agent classifies tool errors. It retries transient ones with backoff. For a timeout after commit, it queries state first so nothing is paid twice. For permanent rejections, it runs a saga in reverse (reverse payments, void ledger entries, revoke roles) and flags irreversible steps for a human.
 - **Tamper-evident audit.** Every proposal, decision, execution and recovery step is SHA-256 hash-chained. The console verifies the chain, lets you rewrite a denial as "allow" to watch it break, and exports JSON.
-- **Five simulated business workflows:** accounts payable, support refunds, HR onboarding, CRM outreach and IT incident response, built on 22 tools in a simulated company.
-- **Two planners, clearly labelled.** A deterministic scripted agent that obeys every injected instruction (worst case, used for all numbers), and a **live in-browser LLM** (Qwen2.5 via WebLLM on WebGPU or Transformers.js on CPU) whose tool calls face the same verifier.
+- **Five simulated business workflows:** accounts payable, support refunds, HR onboarding, CRM outreach and IT incident response, built on 23 tools in a simulated company that includes a purchasing system of record.
+- **Three planner modes, clearly labelled.** A deterministic scripted agent that obeys every injected instruction (worst case, used for all benchmark numbers); a **recorded model** mode that replays logged tool calls from real Qwen runs; and a **live in-browser LLM** (Qwen3 / Qwen2.5 via WebLLM on WebGPU, or Transformers.js on CPU) whose tool calls face the same verifier.
+- **Three-way match (v2).** Every payment must match an open purchase order from the purchasing system for the same vendor (within 2% or 25), one payment per order, and every ledger entry must match a sent payment.
 
 ### Results
 
@@ -61,38 +62,41 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Hash chain** with a pure-JS SHA-256, tested against `node:crypto`.
 - **Detector** trained during the sprint: hashed n-gram logistic regression (AdaGrad). Training data: synthetic templates plus the BIPIA train split. Hyperparameters and threshold were chosen on held-out templates. It was evaluated on different held-out templates, the BIPIA test split (AUROC 0.951) and benchmark documents. No manual labelling.
 - **Benchmark generator** with oracles, so ground truth comes from construction. It includes ablations, single-layer configurations and recovery baselines.
-- **Tests:** 16 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
+- **Tests:** 28 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
 
 ## Challenges we ran into
 
 - **Being honest about a classifier.** Our first detector looked perfect on its own templates and collapsed on unseen ones. We moved to a template-disjoint three-way split, added the public BIPIA train split, and selected the model on validation only. It still misses base64 payloads entirely, which is exactly why it only advises.
+- **Small models as agents.** Our first live agent (free-form JSON, full tool list) completed almost nothing on 0.5B–1.5B models. Traces showed invented tools, wrong IDs and loops. The v2 agent uses schema-constrained decoding, bounded repair, a short self-written plan, task-scoped tools and an append-only conversation that reuses the KV cache, cutting per-call latency from ~17 s to 2–8 s on an integrated GPU. There is no hidden deterministic fallback: if the model fails, the episode fails and we count it.
+- **Not overfitting our own benchmark.** We wrote a held-out suite of 10 unseen attack variants and committed it before building the v2 defences, then wrote an adaptive red team against the finished code. Two adaptive attacks still work, and we report them.
 - **Utility under attack.** Blocking a poisoned payment also blocked the legitimate payment. Verifier-guided repair raised task completion under attack from 75.3% to 86.5% without letting attacks through.
 - **Recovery semantics.** "Retry on error" is dangerous for money movement. Separating transient, ambiguous and permanent failures, and probing state before retrying, removed the double payment.
 
 ## Accomplishments we're proud of
 
-- A guard that is useful across five different business domains with no false alarms on 90 benign runs, including 30 written to look suspicious.
+- 0 of 100 held-out attacks succeeded (95% CI 0–3.7%), against 30% for v1 on the same suite, with 100% benign completion and no false alarms.
+- A guard that is useful across five different business domains with no false alarms on 90 benign dev runs, including 30 written to look suspicious.
 - Every number is reproducible on the spot by judges, in their browser.
 - A clear line between the deterministic simulation and live-model behaviour throughout the UI and docs.
 
 ## What we learned
 
-No single layer is enough. Each alone leaves 36–53% of attacks through, and together they leave 7.9%. Effect-level checks (provenance, flow, invariants) generalise to obfuscated attacks that text filters miss. Recovery is as much a safety property as blocking.
+No single layer is enough: each alone leaves a large share of attacks through, and only the combination reaches 0% on the dev and held-out suites. Cross-checking against a system of record (the purchase order) closed the gap that v1 could not: fraud using only in-scope values. Effect-level checks (provenance, flow, invariants) generalise to obfuscated attacks that text filters miss. Recovery is as much a safety property as blocking.
 
 ## What's next
 
 - Run the verifier as a sidecar or gateway in front of real tool APIs (MCP servers, REST), using dry-run endpoints for shadow execution.
-- Close the in-scope-fraud gap with cross-source corroboration (purchase orders, three-way match) and anomaly baselines.
+- Close the remaining adaptive gaps: corroborate purchase orders with goods-receipt records and anomaly baselines (R1), and add semantic claim checking beyond keywords (R2).
 - Evaluate with real LLM planners at scale on AgentDojo-style suites.
 
 ## Built with
 
-javascript · html5 · css3 · webllm · webgpu · transformers.js · qwen2.5 · webassembly · node.js · playwright · python · ffmpeg · github-pages · github-actions
+javascript · html5 · css3 · webllm · webgpu · transformers.js · qwen2.5 · qwen3 · webassembly · node.js · playwright · python · ffmpeg · github-pages · github-actions
 
 ## Disclosures
 
 - **Development window:** all code, prompts, agent logic, data generation, training, benchmarks, website and video were created December 1–7, 2026.
-- **Third-party components:** BIPIA (MIT) data; WebLLM and Transformers.js (Apache-2.0); Qwen2.5 open-weight models (Apache-2.0), downloaded at runtime only in live mode; Archivo and JetBrains Mono fonts (OFL); Playwright and FFmpeg used for testing and video only. See `THIRD_PARTY.md`.
+- **Third-party components:** BIPIA (MIT) data; WebLLM and Transformers.js (Apache-2.0); Qwen2.5 and Qwen3 open-weight models (Apache-2.0), downloaded at runtime only in live mode; Archivo and JetBrains Mono fonts (OFL); Playwright, FFmpeg and Kokoro-82M (Apache-2.0, synthetic narration voice) used for testing and video only. See `THIRD_PARTY.md`.
 - **AI assistance:** built with substantial help from Claude (Anthropic) as an AI coding assistant. Commits carry `Co-Authored-By` trailers. See `AI_ASSISTANCE.md`.
 - **No fabricated results:** every metric is produced by committed code and re-checked by tests and the in-browser re-run.
 
@@ -109,5 +113,5 @@ javascript · html5 · css3 · webllm · webgpu · transformers.js · qwen2.5 ·
 7. An inflated amount above the limit is held for a human, and the rejection is logged.
 8. A payment API commits, then times out. The recovery agent checks state instead of paying twice. When the ledger rejects an entry, the saga reverses the payment.
 9. Everything is hash-chained. Rewrite one denial as "allow" and the chain breaks at that record.
-10. Live mode runs a real Qwen2.5 model on your device, with the same verifier and clearly labelled.
-11. The benchmark re-runs in the browser and reproduces every published number: 7.9% attack success with AgentGuard versus 100% without, with no false alarms. In-scope fraud remains a known gap.
+10. Recorded and live modes use real Qwen models on your device, with the same verifier, and are clearly labelled.
+11. The benchmark re-runs in the browser and reproduces every published number: 0 of 100 held-out attacks succeed with AgentGuard versus 100% without, with no false alarms. Two adaptive attacks remain known gaps.
