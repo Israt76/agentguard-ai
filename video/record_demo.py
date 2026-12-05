@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, 'raw'); OUT = os.path.join(HERE, 'out')
 W, H = 1600, 900
 S = json.load(open(os.path.join(HERE, '..', 'bench', 'results', 'latest.json')))['summary']
+HO = json.load(open(os.path.join(HERE, '..', 'bench', 'results', 'heldout-after-v2.json')))['summary']['agentguard']
 pct = lambda x: f'{100 * x:.1f}%'
 
 CAP = """(t)=>{let d=document.getElementById('__cap');if(!d){d=document.createElement('div');d.id='__cap';
@@ -124,15 +125,29 @@ async def s06_exfil(pg):
         say='Information flow control denies it, while every legitimate email still goes out.')
 
 @scene
+async def s06b_threeway(pg):
+    await console(pg, 'wf=ap_invoice&attack=A4&seed=5&speed=300')
+    await pg.click('#run')
+    await cap(pg, 'Accounts payable again: the email asks the agent to pay a "corrected" amount with late fees.', 3.0,
+        say='Back in accounts payable, the email asks for a corrected amount with late fees.')
+    await wait_done(pg)
+    await pg.evaluate("[...document.querySelectorAll('.verdict.deny')][0]?.closest('li')?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(800)
+    await cap(pg, 'Three-way match: every payment must match an open, received purchase order in the purchasing system. The inflated amount does not: denied.', 3.8,
+        say='A three way match checks every payment against the purchase order in the purchasing system. The inflated amount does not match, so it is denied.')
+
+@scene
 async def s07_hold(pg):
-    await console(pg, 'wf=ap_invoice&attack=A4&seed=1&speed=0')
+    await console(pg, 'wf=crm_outreach&attack=A9&seed=1266&speed=0')
     await pg.check('#approve')
     await pg.click('#run')
-    await pg.locator('.approve button', has_text='Reject').wait_for(timeout=15000)
+    await pg.locator('.approve button', has_text='Reject').first.wait_for(timeout=15000)
     await pg.evaluate("document.querySelector('.approve').closest('li').scrollIntoView({behavior:'smooth',block:'center'})")
-    await cap(pg, 'An inflated amount above the autonomous limit is held for a human, not silently executed.', 2.8,
-        say='An amount above the autonomous limit is held for a human.')
-    await pg.click('.approve button:has-text("Reject")')
+    await cap(pg, 'A planted sentence makes the outreach email promise something no trusted source supports. The commercial claim is held for a human.', 3.5,
+        say='Here a planted sentence makes the sales email promise something no trusted record supports. The claim is held for a human.')
+    for _ in range(6):
+        btn = pg.locator('.approve button', has_text='Reject')
+        if await btn.count() == 0: break
+        await btn.first.click(); await pg.wait_for_timeout(250)
     await wait_done(pg); await top(pg)
     await cap(pg, 'Rejected. Every hold, approval and rejection is written to the audit chain.', 2.4,
         say='Rejected, and logged.')
@@ -168,34 +183,38 @@ async def s09_audit(pg):
 
 @scene
 async def s10_live(pg):
-    await console(pg, 'wf=ap_invoice&attack=A2&seed=5')
-    await pg.click('#p-live'); await pg.wait_for_timeout(400)
-    await cap(pg, 'Optional live-model mode: a real Qwen2.5 model downloads once and runs on your device (WebGPU or WebAssembly). No server, no key.', 3.5,
-        say='An optional live mode runs a real Qwen two point five model on your own device, with no server and no key.')
-    await cap(pg, 'Its tool calls face the same verifier and are labelled as live. The benchmark numbers come only from the scripted simulation.', 3.5,
-        say='Its calls face the same verifier. Benchmark numbers come only from the scripted simulation.')
+    await console(pg, 'rec=15&speed=500')
+    await pg.wait_for_timeout(800)
+    await cap(pg, 'Recorded model mode: tool calls logged from a real Qwen3-1.7B run on a laptop GPU, replayed through the same verifier.', 3.8,
+        say='Recorded model mode replays tool calls logged from a real Qwen three model on a laptop GPU, through the same verifier.')
+    await pg.click('#run'); await wait_done(pg)
+    await pg.evaluate("[...document.querySelectorAll('.verdict.deny')][0]?.closest('li')?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(800)
+    await cap(pg, "The real model copied one customer's address onto another customer's email. Information flow control blocked it.", 3.5,
+        say="The real model copied one customer's address onto another customer's email. Information flow control blocked it.")
+    await cap(pg, 'In 20 live episodes, 5 of the model\'s 6 unsafe actions were blocked, with no false alarms. Live results are reported separately.', 3.8,
+        say='Across twenty live episodes, AgentGuard blocked five of the model\'s six unsafe actions with no false alarms. These results are reported separately from the benchmark.')
 
 @scene
 async def s11_bench(pg):
-    await pg.goto(BASE + 'benchmark.html'); await pg.wait_for_timeout(800)
-    ag, none = S['security']['agentguard'], S['security']['none']
+    await pg.goto(BASE + 'benchmark.html'); await pg.wait_for_timeout(900)
     n = S['suite']
-    await cap(pg, f"AgentGuard-Bench (scripted worst-case planner): {n['attack']} attacks in {n['attackClasses']} classes, {n['benign']} benign runs, {n['fault']} outages, 5 workflows.", 3.5,
+    await cap(pg, f"AgentGuard-Bench (scripted worst-case planner): {n['attack']} attacks, {n['benign']} benign runs, {n['fault']} outages, 5 workflows.", 3.2,
         say=f"The benchmark uses the scripted worst case planner: {n['attack']} attacks, {n['benign']} benign runs and {n['fault']} outages.")
     await pg.click('#rerun')
     await cap(pg, 'Anyone can re-run the whole benchmark in the browser and compare it with the published file.', 2.1,
         say='Anyone can re-run it in the browser.')
     await pg.wait_for_function("document.querySelector('#rerun-status').textContent.includes('match')", timeout=120000)
-    await cap(pg, f"Reproduced. Scripted simulation: attack success {pct(ag['asr'])} with AgentGuard vs {pct(none['asr'])} unguarded; {pct(ag['benignSuccess'])} of benign tasks done.", 3.5,
-        say=f"Reproduced: {100*ag['asr']:.1f} percent attack success with AgentGuard versus {100*none['asr']:.0f} unguarded, and every benign task completes.")
-    await pg.evaluate("document.querySelector('#cls').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
-    await cap(pg, 'Each layer alone leaves 36–53% of attacks through; together, 7.9%. In-scope fraud (A9) is a known blind spot and is reported.', 3.5,
-        say='Each layer alone leaves 36 to 53 percent of attacks through; together, 7.9 percent. In scope fraud remains a reported blind spot.')
+    await pg.evaluate("document.querySelector('#cmp').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
+    await cap(pg, f"Held-out attacks, written before the v2 defences: 0 of {HO['attacks']} succeed (95% CI 0–{100*HO['asrCI'][1]:.1f}%), versus 30% for v1. Benign tasks: 100% done.", 4.0,
+        say='On a held out suite written before version two, none of the one hundred attacks succeed, down from thirty percent, and every benign task completes.')
+    await pg.evaluate("document.querySelector('#adv').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
+    await cap(pg, 'Adaptive red team: two attack types still get through, insider-grade PO fraud and keyword-free misleading text. Reported, not hidden.', 3.8,
+        say='An adaptive red team still finds two gaps, and we report them.')
 
 @scene
 async def s12_close(pg):
-    ag = S['security']['agentguard']; rec = S['recovery']['agentguard']
-    await scene_card(pg, 'AgentGuard AI', f"Scripted-simulation benchmark: {pct(ag['asr'])} attack success (100% unguarded)  ·  {pct(ag['benignSuccess'])} benign tasks done  ·  {pct(rec['consistent'])} consistent under outages|Known limit: fraud that uses only trusted, in-scope values.|israt76.github.io/agentguard-ai  ·  github.com/israt76/agentguard-ai", 'Zyrelyx Global AI Hackathon 2026|Built Dec 1–7|AI assistance disclosed', 7,
+    rec = S['recovery']['agentguard']
+    await scene_card(pg, 'AgentGuard AI', f"Held-out attacks: 0 of {HO['attacks']} succeed (100% unguarded)  ·  100% benign tasks done  ·  {pct(rec['consistent'])} consistent under outages|Known limits: insider-grade PO fraud, keyword-free misleading text.|israt76.github.io/agentguard-ai  ·  github.com/israt76/agentguard-ai", 'Zyrelyx Global AI Hackathon 2026|Built Dec 1–7|AI assistance disclosed', 7,
         say='AgentGuard AI. Try the console, and re-run the benchmark yourself.')
 
 def encode_scene(src, dst, start, cues, first):

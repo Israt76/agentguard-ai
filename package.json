@@ -9,7 +9,10 @@
     "bench": "node bench/run.js",
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "python3 tests/e2e/test_site.py",
-    "serve": "python3 -m http.server 8080"
+    "serve": "python3 -m http.server 8080",
+    "verify:live": "node scripts/verify-live.js bench/results/live/2026-12-05-qwen3-1.7b-v2-webgpu.json"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

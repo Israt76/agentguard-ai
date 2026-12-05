@@ -67,3 +67,9 @@ test('wilson interval', () => {
   assert.equal(lo, 0);
   assert.ok(hi > 0.03 && hi < 0.04);
 });
+
+test('recorded live-model run replays identically through the engine', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync('node', ['scripts/verify-live.js', 'bench/results/live/2026-12-05-qwen3-1.7b-v2-webgpu.json'], { encoding: 'utf8' });
+  assert.match(out, /20 episodes re-checked, 0 mismatches/);
+});

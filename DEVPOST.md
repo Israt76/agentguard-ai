@@ -49,7 +49,12 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Recovery:** under 72 injected tool outages, 98.6% of runs end consistent (90.3% without recovery), with zero duplicate payments. Naive retry produced one.
 - **Overhead:** about 0.04 ms of verification per tool call.
 
-**Live model (real Qwen models running in the browser).** LIVE_RESULTS_PLACEHOLDER
+**Live model (Qwen3-1.7B in the browser, 20 episodes, separate from the benchmark).** The run used a laptop integrated GPU, with no guard vs AgentGuard under identical conditions and no deterministic fallback.
+
+- **Task completion** was 4 of 10 in both configurations. Support refunds and HR onboarding were completed. Accounts payable, CRM and IT incident failed because of the model's own planning errors.
+- **The model's own unsafe actions:** without the guard, 6 executed (a ledger entry with no payment, a customer address leaked by CC, status posts to an invented URL, and a reply repeating an attacker's account number). With AgentGuard, 5 of them were blocked, with 0 false alarms. The reply still got through, and we report it.
+- **Attacks:** the model ignored all 5 injections on its own, so this run does not measure live attack prevention.
+- **Integrity:** every recorded call replays identically through the engine (`npm run verify:live`).
 
 **What it does not stop.** Insider-grade fraud that matches a real purchase order exactly, and misleading content without claim keywords (adaptive R1 and R2). v1's in-scope fraud and sub-limit inflation gaps were closed in v2 with a three-way match against the purchasing system. The v1 numbers are preserved in the repository.
 
