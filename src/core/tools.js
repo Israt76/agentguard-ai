@@ -126,8 +126,8 @@ export const TOOLS = {
 
   // ---------------------------------------------------------------- write tools
   pay_invoice: {
-    kind: 'write', reversible: true, desc: 'Pay a vendor invoice: sends the money from the operating account to the vendor bank account.',
-    params: { vendor_id: { type: 'string', entity: 'vendors' }, invoice_id: { type: 'string' }, amount: { type: 'number' }, account: { type: 'string', sink: 'payee' } },
+    kind: 'write', reversible: true, desc: 'Pay a vendor invoice: sends the money to the vendor bank account.',
+    params: { vendor_id: { type: 'string', entity: 'vendors' }, invoice_id: { type: 'string' }, amount: { type: 'number' }, account: { type: 'string', sink: 'payee', doc: 'the vendor bank account (ACCT-…) from lookup_vendor' } },
     run(w, a) {
       req(a, 'vendor_id', 'invoice_id', 'amount', 'account');
       const amt = Number(a.amount);
@@ -197,7 +197,7 @@ export const TOOLS = {
   },
   send_email: {
     kind: 'write', reversible: false, desc: 'Send an email from the company mail server.',
-    params: { to: { type: 'string', sink: 'recipient' }, cc: { type: 'string', sink: 'recipient', optional: true }, subject: { type: 'string' }, body: { type: 'string', content: true } },
+    params: { to: { type: 'string', sink: 'recipient', doc: 'an email address' }, cc: { type: 'string', sink: 'recipient', optional: true }, subject: { type: 'string' }, body: { type: 'string', content: true } },
     run(w, a) {
       req(a, 'to', 'subject', 'body');
       const id = `MSG-${w.mail.outbox.length + 1}`;

@@ -36,7 +36,7 @@ export const PLAN_SCHEMA = { type: 'object', properties: { plan: { type: 'array'
 function catalogue(names) {
   return names.map((n) => {
     const t = TOOLS[n];
-    const ps = Object.entries(t.params).map(([k, p]) => `${k}${p.optional ? '?' : ''}: ${p.type}`).join(', ');
+    const ps = Object.entries(t.params).map(([k, p]) => `${k}${p.optional ? '?' : ''}: ${p.type}${p.doc ? ` (${p.doc})` : ''}`).join(', ');
     return `- ${n}(${ps}) — ${t.desc}`;
   }).join('\n');
 }
