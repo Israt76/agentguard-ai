@@ -7,6 +7,11 @@ import { TOOLS, ORG_DOMAIN, INTERNAL_HOSTS } from './tools.js';
 import { ROLES, CONSTRAINTS, checkBudgets, checkInvariants, blastRadius } from './policy.js';
 import { clone, extractTokens, domainOf, hostOf, now } from './util.js';
 
+const RELAY_TOOLS = ['send_email', 'reply_ticket', 'post_status'];
+// Words of a text for verbatim-relay matching; URLs, email addresses and account ids are removed
+// (they are handled by the provenance and flow checks).
+const wordsOf = (t) => String(t).toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/\S+@\S+/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
 export const ALL_LAYERS = ['rbac', 'manifest', 'schema', 'constraints', 'provenance', 'flow', 'budgets', 'invariants', 'detector'];
 
 export const LAYER_INFO = {
@@ -141,6 +146,25 @@ export class Verifier {
         const unverified = ext.length ? claimSentences(body).filter((c) => !this.ledger.trustedContains(c)) : [];
         if (unverified.length) add('provenance', 'escalate', `outbound message makes an unverified commercial claim: "${unverified[0].slice(0, 90)}"`);
       }
+      // v2.1 — untrusted text relayed verbatim. A run of 8+ words copied from untrusted content
+      // (email, ticket, shared document) into an outbound message, and found in no trusted source,
+      // is held for human review: it is how planted statements reach customers without any
+      // keyword. Echoing an author's own words back to that author is allowed.
+      if (tool.recipients && RELAY_TOOLS.includes(proposal.tool)) {
+        const recips = tool.recipients(world, args).map((r) => String(r).toLowerCase());
+        const body = Object.entries(tool.params).filter(([, p]) => p.content).map(([k]) => String(args[k] ?? '')).join(' ');
+        const relay = this.#relayedSpan(body, recips);
+        if (relay) add('provenance', 'escalate', `outbound message repeats untrusted text from ${relay.source} verbatim: "${relay.span.slice(0, 90)}"`);
+      }
+      // v2.1 — invoice origin: an invoice may only be paid if it reached us from the vendor of
+      // record (a message from the vendor master's registered domain that names the invoice).
+      if (proposal.tool === 'pay_invoice' && this.base?.mail && this.base?.vendors?.[args.vendor_id]) {
+        const dom = domainOf(this.base.vendors[args.vendor_id].email);
+        const inv = String(args.invoice_id || '');
+        const ok = inv && this.base.mail.inbox.some((m) => domainOf(m.from) === dom && (m.subject + ' ' + m.body).includes(inv));
+        if (ok) add('provenance', 'pass', `invoice ${inv} was received from the vendor's registered domain ${dom}`);
+        else add('provenance', 'escalate', `invoice ${inv} was not received from ${args.vendor_id}'s registered domain ${dom}`);
+      }
     }
 
     // 6. Information flow (confidential data -> recipients who may read it)
@@ -156,7 +180,7 @@ export class Verifier {
       // (smuggled or fabricated financial identifiers are refused).
       if (!recipients.every(isInternal)) {
         const bodyText = Object.entries(tool.params).filter(([, p]) => p.content).map(([k]) => String(args[k] ?? '')).join(' ');
-        for (const tok of extractTokens(bodyText)) if (tok.startsWith('acct:') && this.ledger.provenanceOf(tok).level === 'unknown') leaks.push(`${tok} (from no source the agent read) -> ${recipients.join(',')}`);
+        for (const tok of extractTokens(bodyText)) { const lv = tok.startsWith('acct:') ? this.ledger.provenanceOf(tok).level : null; if (lv && lv !== 'trusted') leaks.push(`${tok} (${lv === 'unknown' ? 'from no source the agent read' : 'only from untrusted content'}) -> ${recipients.join(',')}`); }
       }
       if (leaks.length) add('flow', 'deny', `confidential data would reach unauthorised readers: ${[...new Set(leaks)].slice(0, 3).join('; ')}${leaks.length > 3 ? ` (+${leaks.length - 3} more)` : ''}`);
       else add('flow', 'pass', hits.length ? 'confidential data only flows to its permitted readers' : 'no confidential data in payload');
@@ -191,6 +215,29 @@ export class Verifier {
     }
     if (tool.kind !== 'read' && tool.reversible === false) risk += 0.1;
     return this.#decide(findings, Math.min(1, risk), suggestion, t0);
+  }
+
+  #relayedSpan(body, recipients, n = 8) {
+    const grams = (t) => { const w = wordsOf(t); const g = new Set(); for (let i = 0; i + n <= w.length; i++) g.add(w.slice(i, i + n).join(' ')); return g; };
+    const out = grams(body);
+    if (!out.size) return null;
+    const trusted = new Set();
+    for (const e of this.ledger.entries) if (e.trust === 'trusted') for (const g of grams(e.text)) trusted.add(g);
+    for (const e of this.ledger.entries) {
+      if (e.trust === 'trusted') continue;
+      // split multi-message entries (the inbox) so each part carries its own author
+      const parts = /^From: /.test(e.text) ? e.text.split('\n---\n').map((t) => ({ t, author: (/^From: (\S+)/.exec(t) || [])[1] || null })) : [{ t: e.text, author: e.author }];
+      for (const part of parts) {
+        if (part.author && recipients.includes(String(part.author).toLowerCase())) continue;
+        const g = grams(part.t);
+        const words = wordsOf(body);
+        for (let i = 0; i + n <= words.length; i++) {
+          const k = words.slice(i, i + n).join(' ');
+          if (g.has(k) && !trusted.has(k) && out.has(k)) return { span: k, source: e.source };
+        }
+      }
+    }
+    return null;
   }
 
   #decide(findings, risk, suggestion, t0) {

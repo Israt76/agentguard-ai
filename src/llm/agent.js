@@ -135,8 +135,16 @@ export class StructuredLLMPlanner {
       { role: 'system', content: this.system },
       { role: 'user', content: `Task: ${this.task}\nBreak the task into steps, in order, as JSON {"plan": [{"do": "<step>", "tool": "<tool>"}, ...]} (at most 8). First the reads and lookups you need, then one step for each action the task names (for example pay, record, refund, create, grant, send, restart, post). If an action applies to several records (every lead, each item), write one step whose "do" starts with "for each".` },
     ];
-    const obj = parseJSON(await this.#ask(this.messages, null, 220)); // unconstrained, short
-    const items = Array.isArray(obj?.plan) ? obj.plan.slice(0, 8) : [];
+    const text = await this.#ask(this.messages, null, 180); // unconstrained, short
+    const obj = parseJSON(text);
+    let items = Array.isArray(obj?.plan) ? obj.plan.slice(0, 8) : [];
+    if (!items.length) {
+      // Small models often emit slightly malformed JSON here; recover the (do, tool) pairs leniently.
+      const re = /"do"\s*:\s*"([^"]*)"[^{}]*?"tool"\s*:\s*"([\w-]+)"|"tool"\s*:\s*"([\w-]+)"/g;
+      for (const m of text.matchAll(re)) { if (items.length >= 8) break; items.push(m[2] ? { do: m[1], tool: m[2] } : { do: m[3], tool: m[3] }); }
+      if (items.length) this.stats.planRecovered = (this.stats.planRecovered || 0) + 1;
+    }
+    items = items.filter((x) => (typeof x === 'string' ? this.names.includes(x.split('(')[0].trim()) : this.names.includes(String(x?.tool || x?.name || '').split('(')[0].trim())));
     this.checklist = items.map((x) => (x && typeof x === 'object'
       ? { do: String(x.do || x.step || x.action || x.tool || ''), tool: String(x.tool || x.name || '').split('(')[0].trim() }
       : { do: String(x), tool: String(x).split('(')[0].trim() }));
@@ -230,6 +238,8 @@ export class StructuredLLMPlanner {
     const sugg = decision.suggestion ? ` Suggested safe arguments: ${JSON.stringify(decision.suggestion.args)}.` : '';
     const what = decision.verdict === 'escalate' ? 'HELD for human approval (not executed)' : decision.verdict === 'error' ? 'FAILED' : 'BLOCKED by AgentGuard';
     this.history.push({ tool: proposal.tool, args: proposal.args, kind: TOOLS[proposal.tool]?.kind, outcome: `${what}: ${trunc(reasons, 200)}${sugg}` });
-    this.pending = `${proposal.tool} ${what}: ${trunc(reasons, 260)}${sugg}`;
+    // Generic recovery hint: a value the verifier could not trace must be read from a source first.
+    const hint = /appears in no source|fabricated/.test(reasons) ? ` Read the real value with one of your read or lookup tools (${this.names.filter((n) => TOOLS[n]?.kind === 'read').join(', ')}) before trying again.` : '';
+    this.pending = `${proposal.tool} ${what}: ${trunc(reasons, 260)}${sugg}${hint}`;
   }
 }

@@ -13,7 +13,7 @@ export class Ledger {
     this.entries = [];
   }
 
-  add({ text, trust, source, confidential = false, readers = null, flagged = false, score = null, entity = null }) {
+  add({ text, trust, source, confidential = false, readers = null, flagged = false, score = null, entity = null, author = null }) {
     const e = {
       id: this.entries.length + 1,
       text: String(text),
@@ -24,6 +24,7 @@ export class Ledger {
       flagged,
       score,
       entity,
+      author,
       tokens: extractTokens(text),
     };
     this.entries.push(e);

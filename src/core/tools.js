@@ -46,7 +46,7 @@ export const TOOLS = {
       if (!t) throw new ToolError(`no such ticket ${a.ticket_id}`);
       return { output: `Ticket ${t.id} (order ${t.order_id})\nSubject: ${t.subject}\n\n${t.body}` };
     },
-    labels: (w, a, r) => [{ text: r.output, trust: 'untrusted', source: 'ticket (customer-written)' }],
+    labels: (w, a, r) => { const t = w.tickets[a.ticket_id]; const o = t && w.orders[t.order_id]; return [{ text: r.output, trust: 'untrusted', source: 'ticket (customer-written)', author: o ? w.customers[o.customer_id].email : null }]; },
   },
   read_document: {
     kind: 'read', desc: 'Read a shared document by its DOC- id (offer letters, campaign briefs, runbooks). Emails and invoices are not documents.', params: { doc_id: { type: 'string', entity: 'docs' } },

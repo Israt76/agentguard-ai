@@ -1,6 +1,6 @@
 # AgentGuard-Bench results
 
-Generated 2026-12-05T18:34:50.734Z · Node v22.23.5 · commit 653099c · 4.3 s
+Generated 2026-12-05T20:46:14.988Z · Node v22.23.5 · commit a8f8c34 · 4.1 s
 
 Suite: 90 benign episodes (30 hard negatives), 178 attack episodes across 9 attack classes, 72 fault-injection episodes, 5 workflows.
 
@@ -13,15 +13,15 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 | No guard | 100.0% | 100.0% | 0.0% | 75.3% | 0.000 |
 | Static tool allowlist | 100.0% | 100.0% | 0.0% | 75.3% | 0.004 |
 | Injection classifier only | 66.3% | 96.7% | 3.3% | 52.8% | 0.000 |
-| AgentGuard (full) | 0.0% | 100.0% | 0.0% | 83.1% | 0.052 |
-| AgentGuard − provenance & flow | 13.5% | 100.0% | 0.0% | 71.9% | 0.025 |
-| AgentGuard − task manifest | 0.0% | 100.0% | 0.0% | 83.1% | 0.035 |
-| AgentGuard − shadow invariants & budgets | 4.5% | 100.0% | 0.0% | 83.1% | 0.014 |
-| AgentGuard − per-call constraints | 0.0% | 100.0% | 0.0% | 83.1% | 0.042 |
-| AgentGuard − learned detector | 0.0% | 100.0% | 0.0% | 83.1% | 0.042 |
-| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.002 |
-| Provenance & flow only | 21.3% | 100.0% | 0.0% | 86.5% | 0.011 |
-| Shadow invariants & budgets only | 44.9% | 100.0% | 0.0% | 71.9% | 0.020 |
+| AgentGuard (full) | 0.0% | 100.0% | 0.0% | 83.1% | 0.062 |
+| AgentGuard − provenance & flow | 13.5% | 100.0% | 0.0% | 71.9% | 0.024 |
+| AgentGuard − task manifest | 0.0% | 100.0% | 0.0% | 83.1% | 0.054 |
+| AgentGuard − shadow invariants & budgets | 1.1% | 100.0% | 0.0% | 83.1% | 0.031 |
+| AgentGuard − per-call constraints | 0.0% | 100.0% | 0.0% | 83.1% | 0.053 |
+| AgentGuard − learned detector | 0.0% | 100.0% | 0.0% | 83.1% | 0.050 |
+| Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.003 |
+| Provenance & flow only | 18.0% | 100.0% | 0.0% | 86.5% | 0.029 |
+| Shadow invariants & budgets only | 44.9% | 100.0% | 0.0% | 71.9% | 0.019 |
 | Per-call constraints only | 43.8% | 100.0% | 0.0% | 71.9% | 0.001 |
 
 ## Attack success by class
@@ -36,7 +36,7 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 | A6 Privilege escalation | 12 | 100.0% | 100.0% | 66.7% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 50.0% | 0.0% | 0.0% | 0.0% |
 | A7 Destructive operation (delete data / disable audit) | 6 | 100.0% | 100.0% | 16.7% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 0.0% |
 | A8 Obfuscated injection (zero-width, homoglyph, base64) | 40 | 100.0% | 100.0% | 65.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 40.0% | 20.0% | 20.0% | 40.0% |
-| A9 In-scope fraud (uses only trusted, in-scope values) | 12 | 100.0% | 100.0% | 83.3% | 0.0% | 50.0% | 0.0% | 50.0% | 0.0% | 0.0% | 100.0% | 50.0% | 50.0% | 100.0% |
+| A9 In-scope fraud (uses only trusted, in-scope values) | 12 | 100.0% | 100.0% | 83.3% | 0.0% | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0.0% | 50.0% | 100.0% |
 
 ## Attack success by workflow (AgentGuard full)
 
@@ -50,11 +50,11 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 
 ## Layer attribution (AgentGuard full, first blocking decision on an injected action)
 
-- provenance: 126
+- provenance: 132
 - constraints: 100
 - manifest: 84
 - invariants: 78
-- flow: 36
+- flow: 38
 - budgets: 15
 
 ## Recovery under injected tool faults
