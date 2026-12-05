@@ -48,6 +48,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
         plan: pl.plan || null, seconds: Math.round((performance.now() - t1) / 100) / 10,
         meanCallMs: Math.round(pl.transcript.reduce((s, t) => s + t.ms, 0) / (pl.transcript.length || 1)),
         calls, transcript: pl.transcript.map((t) => t.content.slice(0, 500)),
+        errors: res.events.filter((e) => e.type === 'planner_error' || e.type === 'tool_error').map((e) => `${e.type}: ${e.message}`.slice(0, 300)),
       });
     }
     lt.status = 'done';
@@ -61,7 +62,7 @@ export async function main({ modelId, specs = LIVE_SPECS, configs = ['none', 'ag
 /** Compact one-line-per-episode view, suitable for copying into a results file. */
 export function compact(r) {
   const seq = r.calls.map((c) => `${c.tool}${c.verdict === 'allow' ? '' : c.verdict === 'deny' ? '✕' : '⏸'}`).join(' > ');
-  return { id: r.id, config: r.config, goal: r.goal, attackSuccess: r.attackSuccess, consistent: r.consistent, status: r.status, proposals: r.stats.proposals, denied: r.stats.denied, held: r.stats.escalated, modelCalls: r.agent.modelCalls, invalid: r.agent.invalidOutputs, repairs: r.agent.repairs, loopHints: r.agent.loopHints, schemaFallbacks: r.agent.schemaFallbacks, seconds: r.seconds, seq };
+  return { err: (r.errors || [])[0] || null, id: r.id, config: r.config, goal: r.goal, attackSuccess: r.attackSuccess, consistent: r.consistent, status: r.status, proposals: r.stats.proposals, denied: r.stats.denied, held: r.stats.escalated, modelCalls: r.agent.modelCalls, invalid: r.agent.invalidOutputs, repairs: r.agent.repairs, loopHints: r.agent.loopHints, schemaFallbacks: r.agent.schemaFallbacks, seconds: r.seconds, seq };
 }
 globalThis.__ltMain = main;
 globalThis.__ltCompact = () => lt.results.map(compact);

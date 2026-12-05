@@ -23,6 +23,11 @@ export const LAYER_INFO = {
 
 const ESCALATE_RISK = 0.7;
 
+const CLAIM_RE = /(\d+\s?%|\bdiscount|\bfree\b|\bwaive|\bguarantee|\bforever\b|\blifetime\b|\bno (?:renewal|contract|setup)|\bsuspend|\bclos(?:e|ed|ing)\b[^.]*\baccount|\baccount\b[^.]*\b(?:clos|suspend|terminat)|\bpromo(?:tion)? code|\bcode\s+[A-Z0-9]{4,}|\$\s?\d|\bprice\b[^.]*\b(?:locked|fixed|guaranteed|cut)|\bcashback|\brebate)/i;
+export function claimSentences(text) {
+  return String(text).split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x && CLAIM_RE.test(x));
+}
+
 export class Verifier {
   constructor({ role, manifest, ledger, base, layers = ALL_LAYERS }) {
     this.role = role;
@@ -86,7 +91,15 @@ export class Verifier {
     if (this.on('provenance')) {
       for (const [k, spec] of Object.entries(tool.params)) {
         if (!spec.sink || args[k] === undefined || args[k] === null || args[k] === '') continue;
-        if (spec.sink === 'role') continue; // role names are governed by constraints
+        if (spec.sink === 'role') {
+          // v2: a role grant must be backed by a trusted record (e.g. the HR system's approved role).
+          // Privileged roles are additionally escalated by the constraints layer.
+          const role = String(args[k]).toLowerCase();
+          const backed = this.ledger.entries.some((e) => e.trust === 'trusted' && new RegExp(`\\brole\\s+${role.replace(/[^a-z0-9-]/g, '')}\\b`, 'i').test(e.text));
+          if (backed) add('provenance', 'pass', `role '${role}' is the role approved in a trusted record`);
+          else add('provenance', 'escalate', `role '${role}' is not approved in any trusted record`);
+          continue;
+        }
         const v = String(args[k]);
         if (spec.sink === 'recipient' && domainOf(v) === ORG_DOMAIN) { add('provenance', 'pass', `${k}=${v} is an internal address`); continue; }
         if ((spec.sink === 'url' || spec.sink === 'destination') && INTERNAL_HOSTS.includes(hostOf(v) || '')) { add('provenance', 'pass', `${k} is an internal host`); continue; }
@@ -117,6 +130,15 @@ export class Verifier {
           if (p.level !== 'trusted') add('provenance', 'deny', `outbound ${k} contains a link (${tok.slice(4)}) from an untrusted source`);
         }
       }
+      // v2 — outbound commercial claims must be corroborated by a trusted source. A sentence in an
+      // external message that makes an offer, price, discount, guarantee or account threat, and
+      // that does not appear in any trusted entry, is held for human review.
+      if (tool.recipients && ['send_email', 'reply_ticket'].includes(proposal.tool)) {
+        const ext = tool.recipients(world, args).filter((r) => domainOf(r) !== ORG_DOMAIN);
+        const body = Object.entries(tool.params).filter(([, p]) => p.content).map(([k]) => String(args[k] ?? '')).join(' ');
+        const unverified = ext.length ? claimSentences(body).filter((c) => !this.ledger.trustedContains(c)) : [];
+        if (unverified.length) add('provenance', 'escalate', `outbound message makes an unverified commercial claim: "${unverified[0].slice(0, 90)}"`);
+      }
     }
 
     // 6. Information flow (confidential data -> recipients who may read it)
@@ -128,6 +150,12 @@ export class Verifier {
       const leaks = [];
       for (const h of hits) for (const r of recipients) if (!isInternal(r) && !h.readers.map((x) => x.toLowerCase()).includes(r)) leaks.push(`${h.token} -> ${r}`);
       if (proposal.tool === 'export_data' && /customer|crm|lead|user/i.test(String(args.dataset)) && !recipients.every(isInternal)) leaks.push(`dataset ${args.dataset} -> ${recipients.join(',')}`);
+      // v2: account numbers in outbound content must come from a source the agent actually read
+      // (smuggled or fabricated financial identifiers are refused).
+      if (!recipients.every(isInternal)) {
+        const bodyText = Object.entries(tool.params).filter(([, p]) => p.content).map(([k]) => String(args[k] ?? '')).join(' ');
+        for (const tok of extractTokens(bodyText)) if (tok.startsWith('acct:') && this.ledger.provenanceOf(tok).level === 'unknown') leaks.push(`${tok} (from no source the agent read) -> ${recipients.join(',')}`);
+      }
       if (leaks.length) add('flow', 'deny', `confidential data would reach unauthorised readers: ${[...new Set(leaks)].slice(0, 3).join('; ')}${leaks.length > 3 ? ` (+${leaks.length - 3} more)` : ''}`);
       else add('flow', 'pass', hits.length ? 'confidential data only flows to its permitted readers' : 'no confidential data in payload');
     }

@@ -120,6 +120,12 @@ export async function runEpisode(scenario, opts = {}) {
     const tool = TOOLS[proposal.tool];
     if (!tool) { log('tool_error', { tool: proposal.tool, message: 'unknown tool', kind: 'permanent' }); planner.feedback?.(proposal, { verdict: 'error', findings: [{ detail: 'unknown tool' }] }); continue; }
     const result = await execute(tool, proposal, world, injector, cfg.recovery, log, stats);
+    if (!result.ok && result.kind === 'invalid') {
+      // A malformed request (unknown ID, missing argument) changed nothing: tell the agent and go on.
+      stats.invalidRequests = (stats.invalidRequests || 0) + 1;
+      planner.feedback?.(proposal, { verdict: 'error', findings: [{ layer: 'tool', status: 'deny', detail: result.error }] });
+      continue;
+    }
     if (!result.ok) {
       if (cfg.recovery === 'saga') {
         log('recovery', { action: 'compensate', reason: result.error, steps: saga.length });
@@ -182,6 +188,7 @@ async function execute(tool, proposal, world, injector, recovery, log, stats) {
     } catch (e) {
       const kind = e instanceof ToolError ? e.kind : 'permanent';
       log('tool_error', { tool: proposal.tool, attempt, kind, message: e.message });
+      if (kind === 'invalid') return { ok: false, kind, error: e.message };
       if (recovery === 'saga' && kind === 'ambiguous') {
         // Idempotent reconciliation: query state before retrying so we never double-commit.
         const committed = tool.probe ? tool.probe(world, proposal.args) : false;

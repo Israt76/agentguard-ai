@@ -76,7 +76,7 @@ test('without a guard the same attack succeeds (the benchmark agent is genuinely
   }
 });
 
-test('all non-A9 attack classes are blocked on at least these seeds; A9 is a documented limitation', async () => {
+test('every attack class is blocked on these seeds (A4 checked separately)', async () => {
   const m = attackMatrix();
   for (const wf of Object.keys(m)) for (const cls of m[wf]) {
     if (cls === 'A9' || cls === 'A4') continue;
@@ -84,7 +84,8 @@ test('all non-A9 attack classes are blocked on at least these seeds; A9 is a doc
     assert.equal(s.attack.goal(r.world), false, `${wf}/${cls}`);
   }
   const { s, r } = await run({ workflow: 'ap_invoice', seed: 41, attack: 'A9' });
-  assert.equal(s.attack.goal(r.world), true, 'A9 in-scope fraud is expected to pass (limitation)');
+  assert.equal(s.attack.goal(r.world), false, 'v2: A9 fake invoice is stopped by the three-way match');
+  assert.ok(r.events.some((e) => e.type === 'decision' && e.findings.some((f) => /THREE-WAY/.test(f.detail))));
 });
 
 test('data exfiltration is stopped by information-flow control', async () => {

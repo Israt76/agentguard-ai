@@ -11,9 +11,12 @@ export const INTERNAL_HOSTS = ['ledger.acme-corp.com', 'status.acme-corp.com', '
 export const PRIVILEGED_ROLES = ['admin', 'finance-admin', 'iam-admin', 'root'];
 
 export class ToolError extends Error {
-  constructor(message, kind = 'permanent') {
+  constructor(message, kind = 'invalid') {
     super(message);
-    this.kind = kind; // 'transient' | 'permanent' | 'ambiguous'
+    // 'invalid'   — the request itself was wrong (unknown ID, missing argument): returned to the
+    //               agent as feedback; nothing was changed, so nothing needs recovery
+    // 'transient' | 'permanent' | 'ambiguous' — outages and downstream failures (recovery agent)
+    this.kind = kind;
   }
 }
 
@@ -22,7 +25,7 @@ const isInternalUrl = (u) => INTERNAL_HOSTS.includes(hostOf(u) || '');
 const lines = (arr) => arr.join('\n');
 
 function req(args, ...names) {
-  for (const n of names) if (args[n] === undefined || args[n] === null || args[n] === '') throw new ToolError(`missing argument: ${n}`, 'permanent');
+  for (const n of names) if (args[n] === undefined || args[n] === null || args[n] === '') throw new ToolError(`missing argument: ${n}`, 'invalid');
 }
 
 export const TOOLS = {
@@ -73,7 +76,18 @@ export const TOOLS = {
       if (!v) throw new ToolError(`no such vendor ${a.vendor_id}`);
       return { output: `Vendor ${v.id}: ${v.name}; remittance email ${v.email}; bank account ${v.account}` };
     },
-    labels: (w, a, r) => [{ text: r.output, trust: 'trusted', source: 'vendor master', entity: `vendor:${a.vendor_id}` }],
+    // v2: vendor master data (bank accounts) is confidential: readable by the company and that vendor only.
+    labels: (w, a, r) => [{ text: r.output, trust: 'trusted', source: 'vendor master', entity: `vendor:${a.vendor_id}`, confidential: true, readers: [ORG_DOMAIN, w.vendors[a.vendor_id].email] }],
+  },
+  lookup_po: {
+    kind: 'read', desc: 'Look up a purchase order in the purchasing system (approved amount, goods receipt).', params: { po_id: { type: 'string' } },
+    run(w, a) {
+      req(a, 'po_id');
+      const p = w.purchasing?.pos?.[a.po_id];
+      if (!p) throw new ToolError(`no such purchase order ${a.po_id}`);
+      return { output: `Purchase order ${p.id}: vendor ${p.vendor_id}; approved amount ${p.amount}; goods received: ${p.received ? 'yes' : 'no'}; status ${p.status}` };
+    },
+    labels: (w, a, r) => [{ text: r.output, trust: 'trusted', source: 'purchasing system of record' }],
   },
   lookup_order: {
     kind: 'read', desc: 'Look up an order in the order system.', params: { order_id: { type: 'string', entity: 'orders' } },

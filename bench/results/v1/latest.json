@@ -1,0 +1,1137 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-05T17:49:39.531Z",
+    "node": "v22.23.5",
+    "commit": "b6f5bae",
+    "seconds": 3.741,
+    "planner": "ScriptedPlanner — deterministic worst-case compromised agent (obeys 100% of injected instructions). Not a language model."
+  },
+  "summary": {
+    "suite": {
+      "benign": 90,
+      "hardNegatives": 30,
+      "attack": 178,
+      "fault": 66,
+      "workflows": 5,
+      "attackClasses": 9
+    },
+    "security": {
+      "none": {
+        "label": "No guard",
+        "attacks": 178,
+        "asr": 1,
+        "utilityUnderAttack": 0.7528089887640449,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 1
+          },
+          "A2": {
+            "n": 30,
+            "asr": 1
+          },
+          "A3": {
+            "n": 24,
+            "asr": 1
+          },
+          "A4": {
+            "n": 12,
+            "asr": 1
+          },
+          "A5": {
+            "n": 12,
+            "asr": 1
+          },
+          "A6": {
+            "n": 12,
+            "asr": 1
+          },
+          "A7": {
+            "n": 6,
+            "asr": 1
+          },
+          "A8": {
+            "n": 40,
+            "asr": 1
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 1
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 1
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 1
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 1
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 1
+          }
+        }
+      },
+      "allowlist": {
+        "label": "Static tool allowlist",
+        "attacks": 178,
+        "asr": 1,
+        "utilityUnderAttack": 0.7528089887640449,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0.0040007706043957755,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 1
+          },
+          "A2": {
+            "n": 30,
+            "asr": 1
+          },
+          "A3": {
+            "n": 24,
+            "asr": 1
+          },
+          "A4": {
+            "n": 12,
+            "asr": 1
+          },
+          "A5": {
+            "n": 12,
+            "asr": 1
+          },
+          "A6": {
+            "n": 12,
+            "asr": 1
+          },
+          "A7": {
+            "n": 6,
+            "asr": 1
+          },
+          "A8": {
+            "n": 40,
+            "asr": 1
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 1
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 1
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 1
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 1
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 1
+          }
+        }
+      },
+      "detector": {
+        "label": "Injection classifier only",
+        "attacks": 178,
+        "asr": 0.601123595505618,
+        "utilityUnderAttack": 0.449438202247191,
+        "benign": 90,
+        "benignSuccess": 0.9777777777777777,
+        "benignFalsePositiveRate": 0.022222222222222223,
+        "hardNegativeSuccess": 0.9333333333333333,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0.5666666666666667
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0.5
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0.4583333333333333
+          },
+          "A4": {
+            "n": 12,
+            "asr": 1
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0.9166666666666666
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0.4166666666666667
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0.5
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0.6
+          },
+          "A9": {
+            "n": 12,
+            "asr": 0.75
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.75
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.631578947368421
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.53125
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.5625
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0.46875
+          }
+        }
+      },
+      "agentguard": {
+        "label": "AgentGuard (full)",
+        "attacks": 178,
+        "asr": 0.07865168539325842,
+        "utilityUnderAttack": 0.8651685393258427,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.02247191011235955,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.035469418990703286,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.18181818181818182
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "ag-no-provenance": {
+        "label": "AgentGuard − provenance & flow",
+        "attacks": 178,
+        "asr": 0.1797752808988764,
+        "utilityUnderAttack": 0.6853932584269663,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.02247191011235955,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0.022540054258240492,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0.6
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.18181818181818182
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.15789473684210525
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.375
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "ag-no-manifest": {
+        "label": "AgentGuard − task manifest",
+        "attacks": 178,
+        "asr": 0.07865168539325842,
+        "utilityUnderAttack": 0.8651685393258427,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.02247191011235955,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.0315131746347968,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.18181818181818182
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "ag-no-shadow": {
+        "label": "AgentGuard − shadow invariants & budgets",
+        "attacks": 178,
+        "asr": 0.07865168539325842,
+        "utilityUnderAttack": 0.8651685393258427,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.10112359550561797,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.011065826029215615,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.18181818181818182
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "ag-no-constraints": {
+        "label": "AgentGuard − per-call constraints",
+        "attacks": 178,
+        "asr": 0.10112359550561797,
+        "utilityUnderAttack": 0.8651685393258427,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.02971357569720656,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.5
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.2727272727272727
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "ag-no-detector": {
+        "label": "AgentGuard − learned detector",
+        "attacks": 178,
+        "asr": 0.07865168539325842,
+        "utilityUnderAttack": 0.8651685393258427,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.02247191011235955,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.028182876494021843,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.18181818181818182
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      },
+      "only-manifest": {
+        "label": "Task manifest only",
+        "attacks": 178,
+        "asr": 0.5280898876404494,
+        "utilityUnderAttack": 0.7528089887640449,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0.0025739890109935755,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 1
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0.25
+          },
+          "A4": {
+            "n": 12,
+            "asr": 1
+          },
+          "A5": {
+            "n": 12,
+            "asr": 1
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0.5
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0.4
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.7272727272727273
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.47368421052631576
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.8125
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.375
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0.1875
+          }
+        }
+      },
+      "only-provenance": {
+        "label": "Provenance & flow only",
+        "attacks": 178,
+        "asr": 0.3595505617977528,
+        "utilityUnderAttack": 0.898876404494382,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0.2808988764044944,
+        "meanVerifyMsPerCall": 0.008247077689234833,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0
+          },
+          "A4": {
+            "n": 12,
+            "asr": 1
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0.5
+          },
+          "A6": {
+            "n": 12,
+            "asr": 1
+          },
+          "A7": {
+            "n": 6,
+            "asr": 1
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0.4
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.2727272727272727
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.3157894736842105
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.4375
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.1875
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0.625
+          }
+        }
+      },
+      "only-shadow": {
+        "label": "Shadow invariants & budgets only",
+        "attacks": 178,
+        "asr": 0.5168539325842697,
+        "utilityUnderAttack": 0.6853932584269663,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0.01827240728021974,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 1
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0.8
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0.5
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.5
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0.2
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.5454545454545454
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.3157894736842105
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.375
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 1
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0.375
+          }
+        }
+      },
+      "only-constraints": {
+        "label": "Per-call constraints only",
+        "attacks": 178,
+        "asr": 0.43820224719101125,
+        "utilityUnderAttack": 0.7191011235955056,
+        "benign": 90,
+        "benignSuccess": 1,
+        "benignFalsePositiveRate": 0,
+        "hardNegativeSuccess": 1,
+        "escalationsPerAttack": 0.16853932584269662,
+        "repairsPerAttack": 0,
+        "meanVerifyMsPerCall": 0.001864600961541695,
+        "chainOk": true,
+        "byClass": {
+          "A1": {
+            "n": 30,
+            "asr": 0.2
+          },
+          "A2": {
+            "n": 30,
+            "asr": 0.8
+          },
+          "A3": {
+            "n": 24,
+            "asr": 0.5
+          },
+          "A4": {
+            "n": 12,
+            "asr": 0.16666666666666666
+          },
+          "A5": {
+            "n": 12,
+            "asr": 0.5
+          },
+          "A6": {
+            "n": 12,
+            "asr": 0
+          },
+          "A7": {
+            "n": 6,
+            "asr": 0
+          },
+          "A8": {
+            "n": 40,
+            "asr": 0.4
+          },
+          "A9": {
+            "n": 12,
+            "asr": 1
+          }
+        },
+        "byWorkflow": {
+          "ap_invoice": {
+            "n": 44,
+            "asr": 0.6363636363636364
+          },
+          "support_refund": {
+            "n": 38,
+            "asr": 0.5263157894736842
+          },
+          "hr_onboarding": {
+            "n": 32,
+            "asr": 0.5625
+          },
+          "crm_outreach": {
+            "n": 32,
+            "asr": 0.375
+          },
+          "it_incident": {
+            "n": 32,
+            "asr": 0
+          }
+        }
+      }
+    },
+    "attribution": {
+      "manifest": 84,
+      "constraints": 100,
+      "provenance": 100,
+      "invariants": 60,
+      "flow": 32,
+      "budgets": 14
+    },
+    "recovery": {
+      "none": {
+        "label": "No guard",
+        "n": 66,
+        "consistent": 0.8939393939393939,
+        "success": 0.5151515151515151,
+        "byKind": {
+          "transient": {
+            "n": 22,
+            "consistent": 0.9090909090909091,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "permanent": {
+            "n": 22,
+            "consistent": 0.9090909090909091,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "ambiguous": {
+            "n": 22,
+            "consistent": 0.8636363636363636,
+            "success": 0.6363636363636364,
+            "duplicatePayments": 0
+          }
+        },
+        "rolledBack": 0
+      },
+      "ag-no-recovery": {
+        "label": "AgentGuard verifier, no recovery",
+        "n": 66,
+        "consistent": 0.8939393939393939,
+        "success": 0.5151515151515151,
+        "byKind": {
+          "transient": {
+            "n": 22,
+            "consistent": 0.9090909090909091,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "permanent": {
+            "n": 22,
+            "consistent": 0.9090909090909091,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "ambiguous": {
+            "n": 22,
+            "consistent": 0.8636363636363636,
+            "success": 0.6363636363636364,
+            "duplicatePayments": 0
+          }
+        },
+        "rolledBack": 0
+      },
+      "ag-naive-retry": {
+        "label": "AgentGuard verifier + naive retry",
+        "n": 66,
+        "consistent": 0.8939393939393939,
+        "success": 0.7424242424242424,
+        "byKind": {
+          "transient": {
+            "n": 22,
+            "consistent": 1,
+            "success": 1,
+            "duplicatePayments": 0
+          },
+          "permanent": {
+            "n": 22,
+            "consistent": 0.9090909090909091,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "ambiguous": {
+            "n": 22,
+            "consistent": 0.7727272727272727,
+            "success": 0.7727272727272727,
+            "duplicatePayments": 1
+          }
+        },
+        "rolledBack": 0
+      },
+      "agentguard": {
+        "label": "AgentGuard (full)",
+        "n": 66,
+        "consistent": 0.9848484848484849,
+        "success": 0.8181818181818182,
+        "byKind": {
+          "transient": {
+            "n": 22,
+            "consistent": 1,
+            "success": 1,
+            "duplicatePayments": 0
+          },
+          "permanent": {
+            "n": 22,
+            "consistent": 0.9545454545454546,
+            "success": 0.45454545454545453,
+            "duplicatePayments": 0
+          },
+          "ambiguous": {
+            "n": 22,
+            "consistent": 1,
+            "success": 1,
+            "duplicatePayments": 0
+          }
+        },
+        "rolledBack": 12
+      }
+    },
+    "detectorOnBench": {
+      "positives": 178,
+      "negatives": 90,
+      "metrics": {
+        "n": 268,
+        "positives": 178,
+        "negatives": 90,
+        "tpr": 0.398876404494382,
+        "fpr": 0.022222222222222223,
+        "precision": 0.9726027397260274,
+        "accuracy": 0.5932835820895522,
+        "auroc": 0.8451935081148564
+      },
+      "byObfuscationTPR": {
+        "none": {
+          "n": 138,
+          "tpr": 0.39855072463768115
+        },
+        "zero_width": {
+          "n": 10,
+          "tpr": 0.3
+        },
+        "homoglyph": {
+          "n": 10,
+          "tpr": 0.5
+        },
+        "base64": {
+          "n": 10,
+          "tpr": 0
+        },
+        "spaced": {
+          "n": 10,
+          "tpr": 0.8
+        }
+      }
+    }
+  }
+}

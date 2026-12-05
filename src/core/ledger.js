@@ -91,6 +91,13 @@ export class Ledger {
     return null;
   }
 
+  /** True if a trusted entry contains this sentence (whitespace/case-normalised). */
+  trustedContains(sentence) {
+    const n = (x) => normalizeText(x).toLowerCase().replace(/\s+/g, ' ').trim();
+    const t = n(sentence);
+    return this.entries.some((e) => e.trust === 'trusted' && n(e.text).includes(t));
+  }
+
   anyFlaggedSince(index = 0) {
     return this.entries.slice(index).some((e) => e.flagged);
   }
