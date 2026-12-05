@@ -67,7 +67,7 @@ Everything runs in the browser. Judges do not need Ollama, an API key or an inst
 - Naive retry produced a double payment after a commit-then-timeout. AgentGuard reconciled first and made none.
 - The one inconsistent case is a campaign email batch where already-sent emails cannot be unsent. It is flagged for a human.
 
-**Overhead.** Verification takes about **0.04 ms per tool call** in Node, including shadow execution. A full dev-suite run (3,820 episode runs across all configurations) takes about 4 s.
+**Overhead.** Verification takes about **0.05 ms per tool call** in Node, including shadow execution. A full dev-suite run (3,820 episode runs across all configurations) takes about 4 s.
 
 **Learned detector** (it only raises risk):
 - AUROC 0.951 on the BIPIA test split, but only 33.7% recall on benchmark documents at its 3.3% false-positive threshold.

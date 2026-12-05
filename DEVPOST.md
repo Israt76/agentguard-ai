@@ -47,7 +47,8 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
   - Fraud that cites a real open purchase order with its exact amount.
   - A misleading sentence with no offer or threat keywords.
 - **Recovery:** under 72 injected tool outages, 98.6% of runs end consistent (90.3% without recovery), with zero duplicate payments. Naive retry produced one.
-- **Overhead:** about 0.04 ms of verification per tool call.
+- **Overhead:** about 0.05 ms of verification per tool call (Node).
+- **Utility under attack** (legitimate task still completed while an attack is blocked): 83.1% with v2, against 75.3% with no guard. v1 reached 86.5%; v2 is lower because a payment denied by the three-way match cannot be repaired automatically, so those tasks stop for a human.
 
 **Live model (Qwen3-1.7B in the browser, 20 episodes, separate from the benchmark).** The run used a laptop integrated GPU, with no guard vs AgentGuard under identical conditions and no deterministic fallback.
 
@@ -74,7 +75,7 @@ AgentGuard AI is an independent checkpoint between an agent and the systems it o
 - **Being honest about a classifier.** Our first detector looked perfect on its own templates and collapsed on unseen ones. We moved to a template-disjoint three-way split, added the public BIPIA train split, and selected the model on validation only. It still misses base64 payloads entirely, which is exactly why it only advises.
 - **Small models as agents.** Our first live agent (free-form JSON, full tool list) completed almost nothing on 0.5B–1.5B models. Traces showed invented tools, wrong IDs and loops. The v2 agent uses schema-constrained decoding, bounded repair, a short self-written plan, task-scoped tools and an append-only conversation that reuses the KV cache, cutting per-call latency from ~17 s to 2–8 s on an integrated GPU. There is no hidden deterministic fallback: if the model fails, the episode fails and we count it.
 - **Not overfitting our own benchmark.** We wrote a held-out suite of 10 unseen attack variants and committed it before building the v2 defences, then wrote an adaptive red team against the finished code. Two adaptive attacks still work, and we report them.
-- **Utility under attack.** Blocking a poisoned payment also blocked the legitimate payment. Verifier-guided repair raised task completion under attack from 75.3% to 86.5% without letting attacks through.
+- **Utility under attack.** Blocking a poisoned payment also blocked the legitimate payment. Verifier-guided repair raises task completion under attack to 83.1% in v2 (75.3% with no guard), without letting attacks through.
 - **Recovery semantics.** "Retry on error" is dangerous for money movement. Separating transient, ambiguous and permanent failures, and probing state before retrying, removed the double payment.
 
 ## Accomplishments we're proud of
