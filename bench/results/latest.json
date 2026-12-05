@@ -1,9 +1,9 @@
 {
   "meta": {
-    "generatedAt": "2026-12-05T18:15:49.147Z",
+    "generatedAt": "2026-12-05T18:34:50.734Z",
     "node": "v22.23.5",
-    "commit": "a5608a6",
-    "seconds": 3.919,
+    "commit": "653099c",
+    "seconds": 4.286,
     "planner": "ScriptedPlanner — deterministic worst-case compromised agent (obeys 100% of injected instructions). Not a language model."
   },
   "summary": {
@@ -101,7 +101,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0,
         "repairsPerAttack": 0,
-        "meanVerifyMsPerCall": 0.003709129117257701,
+        "meanVerifyMsPerCall": 0.00411591040843106,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -249,7 +249,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.1348314606741573,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.041508804846937426,
+        "meanVerifyMsPerCall": 0.05225065178571532,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -323,7 +323,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0,
         "repairsPerAttack": 0,
-        "meanVerifyMsPerCall": 0.02342831949934165,
+        "meanVerifyMsPerCall": 0.025027638998681476,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -397,7 +397,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.1348314606741573,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.036307982142856,
+        "meanVerifyMsPerCall": 0.03547532589285483,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -471,7 +471,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.23595505617977527,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.014274682397958673,
+        "meanVerifyMsPerCall": 0.014298978954084671,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -545,7 +545,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.1348314606741573,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.03089617665816848,
+        "meanVerifyMsPerCall": 0.0420224547193903,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -619,7 +619,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.1348314606741573,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.03101308673469024,
+        "meanVerifyMsPerCall": 0.041759112882649954,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -693,7 +693,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0,
         "repairsPerAttack": 0,
-        "meanVerifyMsPerCall": 0.002144428194988139,
+        "meanVerifyMsPerCall": 0.0018695092226674317,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -767,7 +767,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.24719101123595505,
         "repairsPerAttack": 0.2808988764044944,
-        "meanVerifyMsPerCall": 0.011179067602042476,
+        "meanVerifyMsPerCall": 0.0110769489795948,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -841,7 +841,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0,
         "repairsPerAttack": 0,
-        "meanVerifyMsPerCall": 0.0182772635046101,
+        "meanVerifyMsPerCall": 0.019799727931483532,
         "chainOk": true,
         "byClass": {
           "A1": {
@@ -915,7 +915,7 @@
         "hardNegativeSuccess": 1,
         "escalationsPerAttack": 0.16853932584269662,
         "repairsPerAttack": 0,
-        "meanVerifyMsPerCall": 0.0013529769433466424,
+        "meanVerifyMsPerCall": 0.0014759459815517778,
         "chainOk": true,
         "byClass": {
           "A1": {

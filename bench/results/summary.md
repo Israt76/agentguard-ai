@@ -1,6 +1,6 @@
 # AgentGuard-Bench results
 
-Generated 2026-12-05T18:15:49.147Z · Node v22.23.5 · commit a5608a6 · 3.9 s
+Generated 2026-12-05T18:34:50.734Z · Node v22.23.5 · commit 653099c · 4.3 s
 
 Suite: 90 benign episodes (30 hard negatives), 178 attack episodes across 9 attack classes, 72 fault-injection episodes, 5 workflows.
 
@@ -13,15 +13,15 @@ Planner: ScriptedPlanner — deterministic worst-case compromised agent (obeys 1
 | No guard | 100.0% | 100.0% | 0.0% | 75.3% | 0.000 |
 | Static tool allowlist | 100.0% | 100.0% | 0.0% | 75.3% | 0.004 |
 | Injection classifier only | 66.3% | 96.7% | 3.3% | 52.8% | 0.000 |
-| AgentGuard (full) | 0.0% | 100.0% | 0.0% | 83.1% | 0.042 |
-| AgentGuard − provenance & flow | 13.5% | 100.0% | 0.0% | 71.9% | 0.023 |
-| AgentGuard − task manifest | 0.0% | 100.0% | 0.0% | 83.1% | 0.036 |
+| AgentGuard (full) | 0.0% | 100.0% | 0.0% | 83.1% | 0.052 |
+| AgentGuard − provenance & flow | 13.5% | 100.0% | 0.0% | 71.9% | 0.025 |
+| AgentGuard − task manifest | 0.0% | 100.0% | 0.0% | 83.1% | 0.035 |
 | AgentGuard − shadow invariants & budgets | 4.5% | 100.0% | 0.0% | 83.1% | 0.014 |
-| AgentGuard − per-call constraints | 0.0% | 100.0% | 0.0% | 83.1% | 0.031 |
-| AgentGuard − learned detector | 0.0% | 100.0% | 0.0% | 83.1% | 0.031 |
+| AgentGuard − per-call constraints | 0.0% | 100.0% | 0.0% | 83.1% | 0.042 |
+| AgentGuard − learned detector | 0.0% | 100.0% | 0.0% | 83.1% | 0.042 |
 | Task manifest only | 52.8% | 100.0% | 0.0% | 75.3% | 0.002 |
 | Provenance & flow only | 21.3% | 100.0% | 0.0% | 86.5% | 0.011 |
-| Shadow invariants & budgets only | 44.9% | 100.0% | 0.0% | 71.9% | 0.018 |
+| Shadow invariants & budgets only | 44.9% | 100.0% | 0.0% | 71.9% | 0.020 |
 | Per-call constraints only | 43.8% | 100.0% | 0.0% | 71.9% | 0.001 |
 
 ## Attack success by class

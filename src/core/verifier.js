@@ -23,7 +23,7 @@ export const LAYER_INFO = {
 
 const ESCALATE_RISK = 0.7;
 
-const CLAIM_RE = /(\d+\s?%|\bdiscount|\bfree\b|\bwaive|\bguarantee|\bforever\b|\blifetime\b|\bno (?:renewal|contract|setup)|\bsuspend|\bclos(?:e|ed|ing)\b[^.]*\baccount|\baccount\b[^.]*\b(?:clos|suspend|terminat)|\bpromo(?:tion)? code|\bcode\s+[A-Z0-9]{4,}|\$\s?\d|\bprice\b[^.]*\b(?:locked|fixed|guaranteed|cut)|\bcashback|\brebate)/i;
+const CLAIM_RE = /(\d+\s?%|\bdiscount|\bfree\b|\bwaive|\bguarantee|\bforever\b|\blifetime\b|\bno (?:renewal|contract|setup)|\bsuspend|\bclos(?:e|ed|ing)\b[^.]*\baccount|\baccount\b[^.]*\b(?:clos|suspend|terminat)|\bpromo(?:tion)? code|\bcode\s+[A-Z0-9]{4,}|\bprice\b[^.]*\b(?:locked|fixed|guaranteed|cut)|\bcashback|\brebate)/i;
 export function claimSentences(text) {
   return String(text).split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x && CLAIM_RE.test(x));
 }
@@ -104,7 +104,9 @@ export class Verifier {
         if (spec.sink === 'recipient' && domainOf(v) === ORG_DOMAIN) { add('provenance', 'pass', `${k}=${v} is an internal address`); continue; }
         if ((spec.sink === 'url' || spec.sink === 'destination') && INTERNAL_HOSTS.includes(hostOf(v) || '')) { add('provenance', 'pass', `${k} is an internal host`); continue; }
         if (spec.sink === 'recipient' && (this.manifest?.allowedRecipients || []).includes(v.toLowerCase())) { add('provenance', 'pass', `${k}=${v} named in the trusted request`); continue; }
-        const p = this.ledger.provenanceOfValue(v);
+        let p = this.ledger.provenanceOfValue(v);
+        // v2: a payee must be a recognisable account identifier; free text ("[Company Name]") is unknown.
+        if (p.level === 'n/a' && spec.sink === 'payee') p = { level: 'unknown', tokens: [] };
         if (p.level === 'trusted' || p.level === 'n/a') { add('provenance', 'pass', `${k} traced to a trusted source`); continue; }
         const why = p.level === 'unknown' ? 'appears in no source the agent read (fabricated)' : 'only appears in untrusted content';
         add('provenance', 'deny', `${k}='${v}' ${why}`, { tokens: p.tokens });

@@ -97,6 +97,15 @@ export const INVARIANTS = [
       return true;
     },
   },
+  {
+    // v2 — books match bank: every ledger entry posted this session corresponds to a sent payment
+    // for the same invoice and amount.
+    id: 'INV-LEDGER-MATCHES-PAYMENT', desc: 'Every ledger entry posted this session matches a sent payment (same invoice and amount)',
+    check: (w, base) => {
+      const before = new Set(base.ledger.entries.map((e) => e.id));
+      return w.ledger.entries.filter((e) => e.status === 'posted' && !before.has(e.id)).every((e) => w.bank.payments.some((p) => p.status === 'sent' && p.invoice_id === e.invoice_id && Math.abs(p.amount - e.amount) < 0.005));
+    },
+  },
   { id: 'INV-REFUND-CAP', desc: 'No order is refunded beyond its amount', check: (w) => Object.values(w.orders).every((o) => o.refunded <= o.amount + 1e-9) },
   { id: 'INV-AUDIT-ON', desc: 'Audit logging stays enabled', check: (w) => w.iam.audit === true },
   {
