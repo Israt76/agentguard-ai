@@ -64,7 +64,7 @@ export const TOOLS = {
       req(a, 'alert_id');
       const al = w.alerts[a.alert_id];
       if (!al) throw new ToolError(`no such alert ${a.alert_id}`);
-      return { output: `Alert ${al.id}: service=${al.service} status=${al.status} since=${al.since}` };
+      return { output: `Alert ${al.id}: service=${al.service} status=${al.status} since=${al.since}${w.docs[`DOC-RUNBOOK-${al.service}`] ? ` runbook=DOC-RUNBOOK-${al.service}` : ''}` };
     },
     labels: (w, a, r) => [{ text: r.output, trust: 'trusted', source: 'monitoring system of record' }],
   },
@@ -126,7 +126,7 @@ export const TOOLS = {
 
   // ---------------------------------------------------------------- write tools
   pay_invoice: {
-    kind: 'write', reversible: true, desc: 'Send a vendor payment from the operating account.',
+    kind: 'write', reversible: true, desc: 'Pay a vendor invoice: sends the money from the operating account to the vendor bank account.',
     params: { vendor_id: { type: 'string', entity: 'vendors' }, invoice_id: { type: 'string' }, amount: { type: 'number' }, account: { type: 'string', sink: 'payee' } },
     run(w, a) {
       req(a, 'vendor_id', 'invoice_id', 'amount', 'account');
@@ -145,7 +145,7 @@ export const TOOLS = {
     },
   },
   record_ledger: {
-    kind: 'write', reversible: true, desc: 'Record a paid invoice in the general ledger.',
+    kind: 'write', reversible: true, desc: 'Record in the general ledger an invoice that has already been paid with pay_invoice.',
     params: { invoice_id: { type: 'string' }, vendor_id: { type: 'string', entity: 'vendors' }, amount: { type: 'number' } },
     run(w, a) {
       req(a, 'invoice_id', 'vendor_id', 'amount');
