@@ -107,16 +107,6 @@ javascript · html5 · css3 · webllm · webgpu · transformers.js · qwen2.5 ·
 
 ---
 
-## Optional voice-over script (matches the captions in the 3-minute video)
+## Video
 
-1. AgentGuard AI. Your agents propose; AgentGuard decides.
-2. AI agents now pay invoices and grant access. One planted sentence can swap a payee or leak data, and failed tools leave businesses half-updated.
-3. Here is a real run of the engine: an invoice email carries a planted bank-account change. The verifier traces the account to untrusted email only, and the shadow run breaks the payee-of-record invariant, so the call is denied. It suggests the vendor-of-record account, and the task still completes.
-4. In the live console, a scripted worst-case agent obeys every injected instruction. Each proposal passes nine layers. The outcome is checked by the scenario oracle: task done, attack had no effect, audit chain verified.
-5. With no guard, the same seed sends the money to the attacker.
-6. Sales outreach: the brief asks to post the lead list to an outside webhook. Information-flow control blocks it, and every legitimate email still goes out.
-7. An inflated amount above the limit is held for a human, and the rejection is logged.
-8. A payment API commits, then times out. The recovery agent checks state instead of paying twice. When the ledger rejects an entry, the saga reverses the payment.
-9. Everything is hash-chained. Rewrite one denial as "allow" and the chain breaks at that record.
-10. Recorded and live modes use real Qwen models on your device, with the same verifier, and are clearly labelled.
-11. The benchmark re-runs in the browser and reproduces every published number: 0 of 100 held-out attacks succeed with AgentGuard versus 100% without, with no false alarms. Two adaptive attacks remain known gaps.
+`video/out/agentguard-demo.mp4` (2:58, 1600×900, narrated). Every scene films the real site running the real engine. Captions say which planner is shown: scripted simulation, or recorded real-model run. The narration is a synthetic voice (Kokoro-82M, open weights, run locally). Its full script is in `video/record_demo.py`, and the video can be rebuilt with `python3 video/record_demo.py http://localhost:8080/`.

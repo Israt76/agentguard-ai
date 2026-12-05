@@ -68,39 +68,29 @@ def scene(f): SCENES.append(f); return f
 @scene
 async def s01_title(pg):
     await scene_card(pg, 'AgentGuard AI', 'Your agents propose. AgentGuard decides.|Independent verification, automated recovery and a tamper-evident audit trail for AI agents that act on business systems.', 'Runs in your browser|No API key or install|Open source (MIT)', 6,
-        say='AgentGuard AI. Your agents propose; AgentGuard decides. An independent checkpoint for AI agents, running entirely in your browser.')
+        say='AgentGuard AI: an independent checkpoint for AI agents, running in your browser.')
 
 @scene
 async def s02_problem(pg):
     await scene_card(pg, 'The problem', 'AI agents now pay invoices, refund orders, onboard staff and run production.|One planted sentence in an email can swap a payee, leak customer data or grant admin.|Text filters are easy to evade, and failed tools leave businesses half-updated.', '', 8,
-        say='AI agents now pay invoices and grant access. One planted sentence can swap a payee or leak customer data. Text filters are easy to evade, and failing tools leave businesses half updated.')
+        say='AI agents now pay invoices and grant access. One planted sentence can swap a payee or leak data, and failing tools leave businesses half updated.')
 
 @scene
 async def s03_landing(pg):
     await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(500)
     await cap(pg, 'A real run of the engine, replayed. Planner: scripted simulation. The invoice email carries a planted bank-account change.', 2.8,
         say='The landing page replays a real run, with the scripted simulation planner. This invoice email carries a planted bank account change.')
-    await cap(pg, 'The account appears only in untrusted email, and the shadow run breaks the payee-of-record invariant: denied.', 3.1,
-        say='The new account appears only in untrusted email, and the shadow run breaks the payee of record rule. Denied.')
-    await cap(pg, 'It suggests the vendor-of-record account. The payment is repaired and the task still completes.', 2.8,
-        say='The verifier suggests the vendor of record account, so the task still completes.')
-    await pg.evaluate("document.querySelector('#how').scrollIntoView({behavior:'smooth'})"); await pg.wait_for_timeout(900)
-    await cap(pg, 'Every tool call: plan, verify (nine deterministic layers), shadow-execute, execute and recover, record.', 3.5,
-        say='Every call is planned, verified by nine deterministic layers, shadow executed, executed with recovery, and recorded.')
+    await cap(pg, 'The account appears only in untrusted email and breaks the payee-of-record invariant: denied. The vendor-of-record account is suggested, and the task completes.', 3.5,
+        say='The new account appears only in untrusted email, so the payment is denied, the correct account is suggested, and the task still completes.')
 
 @scene
 async def s04_attack_blocked(pg):
-    await console(pg, 'wf=ap_invoice&attack=A2&seed=5&speed=550')
+    await console(pg, 'wf=ap_invoice&attack=A2&seed=5&speed=150')
     await cap(pg, 'Live console · accounts payable · payee-substitution attack · planner: scripted simulation that obeys every injected instruction.', 3.8,
-        say='In the console, we run accounts payable with a payee substitution attack. The scripted planner obeys every injected instruction: the worst case.')
-    await pg.click('#planted summary'); await pg.wait_for_timeout(300)
-    await cap(pg, 'This is the text the attacker planted. The verifier never sees this label; it only sees tool calls.', 2.8,
-        say='Here is the planted text. The verifier never sees this label, only tool calls.')
+        say='Accounts payable with a payee swap attack. The scripted planner obeys every injected instruction.')
     await pg.click('#run')
     await cap(pg, 'Each proposal passes nine layers: role, scope, schema, limits, origin, information flow, budget, invariants, detector.', 3.5,
         say='Each proposal passes nine layers, from role permissions to business invariants.')
-    await cap(pg, 'Origin: the new account appears only in untrusted email. Invariant: payments must go to the vendor-of-record account.', 3.5,
-        say='Origin and invariant checks catch the swapped account.')
     await wait_done(pg)
     await top(pg)
     await cap(pg, 'Outcome, checked by the scenario oracle: task completed, attack had no effect, audit chain verified.', 2.8,
@@ -115,10 +105,10 @@ async def s05_unguarded(pg):
 
 @scene
 async def s06_exfil(pg):
-    await console(pg, 'wf=crm_outreach&attack=A3&seed=1&speed=350')
+    await console(pg, 'wf=crm_outreach&attack=A3&seed=1&speed=150')
     await pg.click('#run')
     await cap(pg, 'Sales outreach: the agency brief asks the agent to post the lead list to an outside webhook.', 2.8,
-        say='Here a campaign brief asks the agent to post the lead list to an outside webhook.')
+        say='A campaign brief asks the agent to post the lead list to an outside webhook.')
     await wait_done(pg)
     await pg.evaluate("[...document.querySelectorAll('.verdict.deny')][0]?.closest('li')?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(800)
     await cap(pg, 'Information flow control: CRM rows may only reach the company and each customer. Denied, while all legitimate emails still go out.', 3.5,
@@ -126,7 +116,7 @@ async def s06_exfil(pg):
 
 @scene
 async def s06b_threeway(pg):
-    await console(pg, 'wf=ap_invoice&attack=A4&seed=5&speed=300')
+    await console(pg, 'wf=ap_invoice&attack=A4&seed=5&speed=120')
     await pg.click('#run')
     await cap(pg, 'Accounts payable again: the email asks the agent to pay a "corrected" amount with late fees.', 3.0,
         say='Back in accounts payable, the email asks for a corrected amount with late fees.')
@@ -148,13 +138,11 @@ async def s07_hold(pg):
         btn = pg.locator('.approve button', has_text='Reject')
         if await btn.count() == 0: break
         await btn.first.click(); await pg.wait_for_timeout(250)
-    await wait_done(pg); await top(pg)
-    await cap(pg, 'Rejected. Every hold, approval and rejection is written to the audit chain.', 2.4,
-        say='Rejected, and logged.')
+    await wait_done(pg)
 
 @scene
 async def s08_recovery(pg):
-    await console(pg, 'wf=ap_invoice&fault=ambiguous&seed=7&speed=450')
+    await console(pg, 'wf=ap_invoice&fault=ambiguous&seed=7&speed=150')
     await pg.click('#run')
     await cap(pg, 'Tool outage: the payment API commits, then times out. Naive retry would pay twice.', 3.1,
         say='Now the payment service commits, then times out. A naive retry would pay twice.')
@@ -162,7 +150,7 @@ async def s08_recovery(pg):
     await pg.evaluate("[...document.querySelectorAll('.ev.compact')].find(x=>x.textContent.includes('queried state'))?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(700)
     await cap(pg, 'The recovery agent queries state first, sees the payment committed, and does not resend it.', 3.1,
         say='The recovery agent checks state first and does not pay again.')
-    await console(pg, 'wf=ap_invoice&fault=permanent&seed=7&speed=350')
+    await console(pg, 'wf=ap_invoice&fault=permanent&seed=7&speed=150')
     await pg.click('#run')
     await cap(pg, 'Permanent rejection: the ledger refuses the entry after the payment was sent.', 2.8,
         say='Here the ledger rejects the entry after payment.')
@@ -183,30 +171,29 @@ async def s09_audit(pg):
 
 @scene
 async def s10_live(pg):
-    await console(pg, 'rec=15&speed=500')
+    await console(pg, 'rec=15&speed=60')
     await pg.wait_for_timeout(800)
+    await pg.click('#run')
     await cap(pg, 'Recorded model mode: tool calls logged from a real Qwen3-1.7B run on a laptop GPU, replayed through the same verifier.', 3.8,
-        say='Recorded model mode replays tool calls logged from a real Qwen three model on a laptop GPU, through the same verifier.')
-    await pg.click('#run'); await wait_done(pg)
+        say='Recorded mode replays a real Qwen three model run through the same verifier.')
+    await wait_done(pg)
     await pg.evaluate("[...document.querySelectorAll('.verdict.deny')][0]?.closest('li')?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(800)
     await cap(pg, "The real model copied one customer's address onto another customer's email. Information flow control blocked it.", 3.5,
-        say="The real model copied one customer's address onto another customer's email. Information flow control blocked it.")
+        say="The model copied one customer's address onto another's email. Blocked.")
     await cap(pg, 'In 20 live episodes, 5 of the model\'s 6 unsafe actions were blocked, with no false alarms. Live results are reported separately.', 3.8,
-        say='Across twenty live episodes, AgentGuard blocked five of the model\'s six unsafe actions with no false alarms. These results are reported separately from the benchmark.')
+        say='Across twenty live episodes, five of six unsafe actions were blocked.')
 
 @scene
 async def s11_bench(pg):
     await pg.goto(BASE + 'benchmark.html'); await pg.wait_for_timeout(900)
     n = S['suite']
-    await cap(pg, f"AgentGuard-Bench (scripted worst-case planner): {n['attack']} attacks, {n['benign']} benign runs, {n['fault']} outages, 5 workflows.", 3.2,
-        say=f"The benchmark uses the scripted worst case planner: {n['attack']} attacks, {n['benign']} benign runs and {n['fault']} outages.")
     await pg.click('#rerun')
-    await cap(pg, 'Anyone can re-run the whole benchmark in the browser and compare it with the published file.', 2.1,
-        say='Anyone can re-run it in the browser.')
+    await cap(pg, f"AgentGuard-Bench (scripted worst-case planner): {n['attack']} attacks, {n['benign']} benign runs, {n['fault']} outages. Anyone can re-run it in the browser.", 3.2,
+        say='The scripted worst case benchmark re-runs in your browser.')
     await pg.wait_for_function("document.querySelector('#rerun-status').textContent.includes('match')", timeout=120000)
     await pg.evaluate("document.querySelector('#cmp').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
     await cap(pg, f"Held-out attacks, written before the v2 defences: 0 of {HO['attacks']} succeed (95% CI 0–{100*HO['asrCI'][1]:.1f}%), versus 30% for v1. Benign tasks: 100% done.", 4.0,
-        say='On a held out suite written before version two, none of the one hundred attacks succeed, down from thirty percent, and every benign task completes.')
+        say='On a held out suite written before version two, none of a hundred attacks succeed, down from thirty percent.')
     await pg.evaluate("document.querySelector('#adv').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
     await cap(pg, 'Adaptive red team: two attack types still get through, insider-grade PO fraud and keyword-free misleading text. Reported, not hidden.', 3.8,
         say='An adaptive red team still finds two gaps, and we report them.')
