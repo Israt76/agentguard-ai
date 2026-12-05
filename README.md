@@ -75,7 +75,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Reproducible | Yes, from the seed | No; varies by model, device and browser |
 | Label in UI | grey "Deterministic simulation" badge | blue pulsing "Live model" badge, and every model proposal is tagged |
 
-The verifier, ledger, executor, recovery agent and audit chain are identical in both modes. Weights download once from Hugging Face into the browser cache on first use. Nothing is sent to a server.
+The verifier, ledger, executor, recovery agent and audit chain are identical in both modes. Weights download once from Hugging Face into the browser cache on first use. Nothing is sent to a server. A reproducible harness for live runs is at [`live-test.html`](live-test.html) ([docs/LIVE_MODEL.md](docs/LIVE_MODEL.md)).
 
 ## Live-model observations
 

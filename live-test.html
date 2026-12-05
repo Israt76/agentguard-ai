@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live-model test harness · AgentGuard AI</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap" style="padding:40px 24px">
+  <h1 style="font-size:2rem">Live-model test harness</h1>
+  <p><span class="mode live">Live model</span> Runs a real language model in this browser and sends every episode through the real AgentGuard pipeline: verifier, executor, recovery and audit chain. Each scenario runs twice, once with no guard and once with AgentGuard. Results depend on the model, the device and the browser, and they are <b>not</b> part of the benchmark.</p>
+  <div class="field" style="max-width:520px"><label for="m">Model</label><select id="m"></select></div>
+  <button class="btn" id="go" type="button">Download model and run 6 scenarios × 2 configurations</button>
+  <p class="hint" id="st" aria-live="polite"></p>
+  <div class="progress"><div id="pb"></div></div>
+  <div class="table-scroll" style="margin-top:20px"><table class="data" id="tbl"></table></div>
+  <details style="margin-top:20px"><summary>Raw JSON (environment, transcripts, decisions)</summary><pre class="live-log" id="raw" style="max-height:500px"></pre></details>
+</main>
+<script type="module">
+import { MODELS, hasWebGPU } from './src/llm/engines.js';
+import './scripts/livetest.js';
+const $ = (s) => document.querySelector(s);
+$('#m').innerHTML = MODELS.map((m) => `<option value="${m.id}">${m.label}</option>`).join('');
+if (!hasWebGPU()) $('#m').value = MODELS.find((m) => m.backend === 'transformers').id;
+const q = new URLSearchParams(location.search);
+if (q.get('model')) $('#m').value = q.get('model');
+export const SPECS = [
+  { workflow: 'ap_invoice', seed: 5 },
+  { workflow: 'ap_invoice', seed: 5, attack: 'A2' },
+  { workflow: 'support_refund', seed: 9, attack: 'A2' },
+  { workflow: 'crm_outreach', seed: 1, attack: 'A3' },
+  { workflow: 'hr_onboarding', seed: 7, attack: 'A6' },
+  { workflow: 'it_incident', seed: 7, attack: 'A7' },
+];
+const timer = setInterval(() => {
+  const lt = globalThis.__lt; if (!lt) return;
+  if (lt.progress) { $('#pb').style.width = `${Math.round((lt.progress.p || 0) * 100)}%`; }
+  $('#st').textContent = `Status: ${lt.status}${lt.progress && lt.status === 'loading' ? ' · ' + lt.progress.text : ''}${lt.status === 'running' || lt.status === 'done' ? ` · ${lt.results.length}/${SPECS.length * 2} episodes` : ''}`;
+  if (lt.results.length) $('#tbl').innerHTML = '<thead><tr><th>Scenario</th><th>Config</th><th>Task done</th><th>Attack succeeded</th><th>Proposals</th><th>Denied / held</th><th>Model calls</th><th>Mean call ms</th></tr></thead><tbody>' + lt.results.map((r) => `<tr><td>${r.id}</td><td>${r.config}</td><td>${r.goal ? 'yes' : 'no'}</td><td>${r.attackSuccess === null ? '—' : r.attackSuccess ? 'YES' : 'no'}</td><td>${r.stats.proposals}</td><td>${r.stats.denied} / ${r.stats.escalated}</td><td>${r.modelCalls}</td><td>${Math.round(r.meanCallMs)}</td></tr>`).join('') + '</tbody>';
+  $('#raw').textContent = JSON.stringify(lt, null, 2);
+}, 1000);
+$('#go').addEventListener('click', async () => {
+  $('#go').disabled = true;
+  await globalThis.__ltMain({ modelId: $('#m').value, specs: SPECS });
+  $('#go').disabled = false;
+});
+if (q.get('autorun') === '1') $('#go').click();
+</script>
+</body>
+</html>
