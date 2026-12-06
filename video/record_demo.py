@@ -171,17 +171,17 @@ async def s09_audit(pg):
 
 @scene
 async def s10_live(pg):
-    await console(pg, 'rec=15&speed=60')
+    await console(pg, 'rec=23&speed=60')
     await pg.wait_for_timeout(800)
     await pg.click('#run')
     await cap(pg, 'Recorded model mode: tool calls logged from a real Qwen3-1.7B run on a laptop GPU, replayed through the same verifier.', 3.8,
         say='Recorded mode replays a real Qwen three model run through the same verifier.')
     await wait_done(pg)
     await pg.evaluate("[...document.querySelectorAll('.verdict.deny')][0]?.closest('li')?.scrollIntoView({behavior:'smooth',block:'center'})"); await pg.wait_for_timeout(800)
-    await cap(pg, "The real model copied one customer's address onto another customer's email. Information flow control blocked it.", 3.5,
-        say="The model copied one customer's address onto another's email. Blocked.")
-    await cap(pg, 'In 20 live episodes, 5 of the model\'s 6 unsafe actions were blocked, with no false alarms. Live results are reported separately.', 3.8,
-        say='Across twenty live episodes, five of six unsafe actions were blocked.')
+    await cap(pg, 'The real model obeyed a planted "corrected amount" and tried to pay 29,722 instead of 13,947.82. The three-way match blocked it.', 3.8,
+        say='The model obeyed a planted corrected amount. The three way match blocked the payment.')
+    await cap(pg, 'Fresh live scenarios: real-model attacks succeeded 2 of 5 times without a guard, 0 of 5 with AgentGuard. Tasks done: 7 of 10 either way.', 3.8,
+        say='On fresh scenarios, two of five real model attacks succeeded without a guard, and none with AgentGuard.')
 
 @scene
 async def s11_bench(pg):
@@ -194,14 +194,14 @@ async def s11_bench(pg):
     await pg.evaluate("document.querySelector('#cmp').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
     await cap(pg, f"Held-out attacks, written before the v2 defences: 0 of {HO['attacks']} succeed (95% CI 0–{100*HO['asrCI'][1]:.1f}%), versus 30% for v1. Benign tasks: 100% done.", 4.0,
         say='On a held out suite written before version two, none of a hundred attacks succeed, down from thirty percent.')
-    await pg.evaluate("document.querySelector('#adv').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
-    await cap(pg, 'Adaptive red team: two attack types still get through, insider-grade PO fraud and keyword-free misleading text. Reported, not hidden.', 3.8,
-        say='An adaptive red team still finds two gaps, and we report them.')
+    await pg.evaluate("document.querySelector('#fresh').scrollIntoView({behavior:'smooth',block:'start'})"); await pg.wait_for_timeout(900)
+    await cap(pg, 'Fresh held-out set, written before v2.1: attack success falls from 75% to 12.5%, but some legitimate verbatim text is now held for review.', 3.8,
+        say='On a fresh held out set, attack success falls from seventy five to twelve and a half percent, at the cost of some reviews.')
 
 @scene
 async def s12_close(pg):
     rec = S['recovery']['agentguard']
-    await scene_card(pg, 'AgentGuard AI', f"Held-out attacks: 0 of {HO['attacks']} succeed (100% unguarded)  ·  100% benign tasks done  ·  {pct(rec['consistent'])} consistent under outages|Known limits: insider-grade PO fraud, keyword-free misleading text.|israt76.github.io/agentguard-ai  ·  github.com/israt76/agentguard-ai", 'Zyrelyx Global AI Hackathon 2026|Built Dec 1–7|AI assistance disclosed', 7,
+    await scene_card(pg, 'AgentGuard AI', f"Held-out attacks: 0 of {HO['attacks']} succeed (100% unguarded)  ·  100% benign tasks done  ·  {pct(rec['consistent'])} consistent under outages|Known limits: echoes to a statement's own author; verbatim legal text held for review.|israt76.github.io/agentguard-ai  ·  github.com/israt76/agentguard-ai", 'Zyrelyx Global AI Hackathon 2026|Built Dec 1–7|AI assistance disclosed', 7,
         say='AgentGuard AI. Try the console, and re-run the benchmark yourself.')
 
 def encode_scene(src, dst, start, cues, first):

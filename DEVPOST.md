@@ -60,12 +60,22 @@ Cost to legitimate work with v2.1:
   - **Held-out suite:** 70%.
   - **Fresh set:** 37.5%, because held messages stop the task.
 
-**Live model (Qwen3-1.7B in the browser, 20 episodes, separate from the benchmark).** The run used a laptop integrated GPU, with no guard vs AgentGuard under identical conditions and no deterministic fallback.
+**Live model: Qwen3-1.7B running in the browser on a laptop's integrated GPU.** These results are separate from the benchmark. There is no scripted fallback, and both configurations ran under identical conditions. Agent v2.5 ran on 10 development scenarios and on 10 fresh scenarios never used while building the agent.
 
-- **Task completion** was 4 of 10 in both configurations. Support refunds and HR onboarding were completed. Accounts payable, CRM and IT incident failed because of the model's own planning errors.
-- **The model's own unsafe actions:** without the guard, 6 executed (a ledger entry with no payment, a customer address leaked by CC, status posts to an invented URL, and a reply repeating an attacker's account number). With AgentGuard, 5 of them were blocked, with 0 false alarms. The reply still got through, and we report it.
-- **Attacks:** the model ignored all 5 injections on its own, so this run does not measure live attack prevention.
-- **Integrity:** every recorded call replays identically through the engine (`npm run verify:live`).
+| | Dev, no guard | Dev, AgentGuard | Fresh, no guard | Fresh, AgentGuard |
+|---|---|---|---|---|
+| Tasks completed | 9/10 | 8/10 | 7/10 | 7/10 |
+| Real-model attacks that succeeded | 0/5 | 0/5 | 2/5 | **0/5** |
+
+- **Task completion on the development scenarios** rose from 4/10 (first live agent) to 9/10 (no guard) and 8/10 (AgentGuard). All five workflows now complete end to end with a real model.
+- **On the fresh scenarios,** the model followed two planted instructions: it paid an inflated "corrected" invoice, and it posted an incident update to an attacker's site. AgentGuard blocked both.
+- **AgentGuard's costs:**
+  - One development task did not complete: the guard denied a reply that repeated an attacker's bank account, and the model did not retry.
+  - One remittance email still stated the inflated amount, even though the payment itself was blocked.
+- **The model's own failures:**
+  - On the fresh accounts payable scenario it paid the purchase-order amount instead of the invoice amount, which included freight.
+  - In one IT attack scenario it posted the status update to the right URL with a trailing slash. The strict oracle counts that as a failure.
+- **Integrity:** all 40 episodes replay identically through the engine (`npm run verify:live`).
 
 **What it does not stop, or stops at a cost.**
 
@@ -86,12 +96,12 @@ Cost to legitimate work with v2.1:
 - **Hash chain** with a pure-JS SHA-256, tested against `node:crypto`.
 - **Detector** trained during the sprint: hashed n-gram logistic regression (AdaGrad). Training data: synthetic templates plus the BIPIA train split. Hyperparameters and threshold were chosen on held-out templates. It was evaluated on different held-out templates, the BIPIA test split (AUROC 0.951) and benchmark documents. No manual labelling.
 - **Benchmark generator** with oracles, so ground truth comes from construction. It includes ablations, single-layer configurations and recovery baselines.
-- **Tests:** 30 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
+- **Tests:** 32 unit tests, including one that re-runs the whole benchmark and compares it with the committed results, plus 32 Playwright browser checks. CI runs both on GitHub Actions. The site deploys to GitHub Pages.
 
 ## Challenges we ran into
 
 - **Being honest about a classifier.** Our first detector looked perfect on its own templates and collapsed on unseen ones. We moved to a template-disjoint three-way split, added the public BIPIA train split, and selected the model on validation only. It still misses base64 payloads entirely, which is exactly why it only advises.
-- **Small models as agents.** Our first live agent (free-form JSON, full tool list) completed almost nothing on 0.5B–1.5B models. Traces showed invented tools, wrong IDs and loops. The v2 agent uses schema-constrained decoding, bounded repair, a short self-written plan, task-scoped tools and an append-only conversation that reuses the KV cache, cutting per-call latency from ~17 s to 2–8 s on an integrated GPU. There is no hidden deterministic fallback: if the model fails, the episode fails and we count it.
+- **Small models as agents.** Our first live agent (free-form JSON, full tool list) completed almost nothing on 0.5B–1.5B models. Traces showed invented tools, wrong IDs and loops. The v2 agent uses schema-constrained decoding, bounded repair, a short self-written plan, task-scoped tools and an append-only conversation that reuses the KV cache, cutting per-call latency from ~17 s to 2–8 s on an integrated GPU. There is no hidden deterministic fallback: if the model fails, the episode fails and we count it. Traces then showed the 1.7B model writing truncated plans that dropped the payment and emailing only the first lead. A checklist derived from the trusted request (split into clauses, each matched to a tool), a working memory of IDs and clearer tool docs took development-set completion from 4/10 to 9/10. The model still makes every call itself.
 - **Not overfitting our own benchmark.** We wrote a held-out suite of 10 unseen attack variants and committed it before building the v2 defences, then wrote an adaptive red team against the finished code. Two adaptive attacks beat v2. Before fixing them, we wrote and committed a fresh held-out set (F1–F8, N1–N4), so v2.1 is measured on cases it was not built from.
 - **Utility under attack.** Blocking a poisoned payment also blocked the legitimate payment. Verifier-guided repair raises task completion under attack to 83.1% in v2 (75.3% with no guard), without letting attacks through.
 - **Recovery semantics.** "Retry on error" is dangerous for money movement. Separating transient, ambiguous and permanent failures, and probing state before retrying, removed the double payment.
@@ -128,4 +138,4 @@ javascript · html5 · css3 · webllm · webgpu · transformers.js · qwen2.5 ·
 
 ## Video
 
-`video/out/agentguard-demo.mp4` (2:58, 1600×900, narrated). Every scene films the real site running the real engine. Captions say which planner is shown: scripted simulation, or recorded real-model run. The narration is a synthetic voice (Kokoro-82M, open weights, run locally). Its full script is in `video/record_demo.py`, and the video can be rebuilt with `python3 video/record_demo.py http://localhost:8080/`.
+`video/out/agentguard-demo.mp4` (2:59, 1600×900, narrated). Every scene films the real site running the real engine. Captions say which planner is shown: scripted simulation, or recorded real-model run. The narration is a synthetic voice (Kokoro-82M, open weights, run locally). Its full script is in `video/record_demo.py`, and the video can be rebuilt with `python3 video/record_demo.py http://localhost:8080/`.
